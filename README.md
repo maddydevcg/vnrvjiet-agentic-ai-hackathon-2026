@@ -3,7 +3,7 @@
 Learning microsite for the **Codegnan × VNR VJIET** bootcamp:
 5 days of training (30 Nov – 4 Dec 2026) and a 1-day AI Innovation Hackathon (5 Dec 2026).
 
-🌐 **Site:** https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackthon-2026/
+🌐 **Site:** https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026/
 
 ## What's inside
 

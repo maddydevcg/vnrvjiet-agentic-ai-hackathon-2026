@@ -4,8 +4,8 @@ Upload PDFs, then chat. The agent decides whether to search your documents,
 search the web, or answer directly. Replace the SYSTEM_PROMPT and tools to fit your problem.
 
 Run in Colab:
-    !git clone https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026.git
-    %cd vnrvjiet-agentic-ai-hackthon-2026/hackathon-starter
+    !git clone https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026.git
+    %cd vnrvjiet-agentic-ai-hackathon-2026/hackathon-starter
     !pip install -q -r requirements.txt
     import os; from google.colab import userdata; os.environ["GROQ_API_KEY"] = userdata.get("GROQ_API_KEY")
     !python app.py          # prints a public gradio.live link

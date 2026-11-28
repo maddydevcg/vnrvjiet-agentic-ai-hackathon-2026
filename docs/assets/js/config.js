@@ -29,7 +29,7 @@ window.BOOTCAMP = {
       { start: "17:30", end: "18:00", name: "Results, Awards & Closing" }
     ]
   },
-  repo: "maddydevcg/vnrvjiet-agentic-ai-hackthon-2026"
+  repo: "maddydevcg/vnrvjiet-agentic-ai-hackathon-2026"
 };
 
 /* Shared helpers */

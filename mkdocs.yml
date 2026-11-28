@@ -1,8 +1,8 @@
 site_name: Agentic AI Bootcamp · VNR VJIET
 site_description: Learning microsite for the Advanced AI, Generative AI & Agentic AI Bootcamp by Codegnan at VNR VJIET (30 Nov – 5 Dec 2026)
 site_author: Codegnan
-site_url: https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackthon-2026/
-repo_url: https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026
+site_url: https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026/
+repo_url: https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026
 repo_name: Bootcamp repo
 edit_uri: edit/main/docs/
 copyright: © 2026 Codegnan × VNR VJIET · labs@codegnan.com · +91 81212 89993
@@ -61,7 +61,7 @@ extra_javascript:
 
 extra:
   # ── Edit these values; everything on the site picks them up ──────────────
-  announcement: "📅 Day 1 starts <b>Mon 30 Nov, 9:30 AM</b>. Finish the <a href='https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackthon-2026/setup/'>Setup checklist</a> before you arrive."
+  announcement: "📅 Day 1 starts <b>Mon 30 Nov, 9:30 AM</b>. Finish the <a href='https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026/setup/'>Setup checklist</a> before you arrive."
   community_link: ""           # WhatsApp / Discord invite link, e.g. https://chat.whatsapp.com/xxxx
   forms:
     team_registration: ""      # Google Form URL (see FORMS.md)
@@ -70,7 +70,7 @@ extra:
     doubts: ""                 # Google Form URL
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026
+      link: https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026
     - icon: fontawesome/solid/envelope
       link: mailto:labs@codegnan.com
   generator: false

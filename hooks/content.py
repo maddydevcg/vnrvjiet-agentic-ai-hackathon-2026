@@ -8,7 +8,7 @@
 """
 import re
 
-REPO = "maddydevcg/vnrvjiet-agentic-ai-hackthon-2026"
+REPO = "maddydevcg/vnrvjiet-agentic-ai-hackathon-2026"
 
 CHECKPOINT = re.compile(r"^✅ \*\*Checkpoint:\*\*\s*(.+)$", re.M)
 COLAB = re.compile(r"\{\{\s*colab:\s*([^}\s]+)\s*\}\}")

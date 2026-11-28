@@ -12,8 +12,8 @@ from pathlib import Path
 import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "maddydevcg/vnrvjiet-agentic-ai-hackthon-2026"
-SITE = "https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackthon-2026"
+REPO = "maddydevcg/vnrvjiet-agentic-ai-hackathon-2026"
+SITE = "https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026"
 
 LABS = {
     "day-1/lab.md": "day1_churn_model.ipynb",

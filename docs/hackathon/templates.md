@@ -2,7 +2,7 @@
 
 ## :material-rocket-launch: Starter kit: RAG + agent + UI in one file
 
-[`hackathon-starter/app.py`](https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026/tree/main/hackathon-starter) gives you a working app in about 2 minutes:
+[`hackathon-starter/app.py`](https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026/tree/main/hackathon-starter) gives you a working app in about 2 minutes:
 
 - Upload PDFs, which are chunked and indexed into FAISS
 - A LangGraph ReAct agent with `search_documents` and `web_search` tools, running on a Groq LLM
@@ -11,8 +11,8 @@
 **Run it in Colab:**
 
 ```python
-!git clone https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026.git
-%cd vnrvjiet-agentic-ai-hackthon-2026/hackathon-starter
+!git clone https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026.git
+%cd vnrvjiet-agentic-ai-hackathon-2026/hackathon-starter
 !pip install -q -r requirements.txt
 import os; from google.colab import userdata
 os.environ["GROQ_API_KEY"] = userdata.get("GROQ_API_KEY")

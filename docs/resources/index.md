@@ -19,7 +19,7 @@ Colab GPU, API rate limits, pip conflicts, certificates and logistics.
 
 <div class="card" markdown>
 ### :material-notebook: Lab notebooks
-All notebooks are in the [`notebooks/`](https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026/tree/main/notebooks) folder of the repo.
+All notebooks are in the [`notebooks/`](https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026/tree/main/notebooks) folder of the repo.
 </div>
 
 </div>
