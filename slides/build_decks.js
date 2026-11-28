@@ -247,9 +247,17 @@ async function buildDeck(file) {
   const outFile = path.join(OUT, deck.file);
   await pres.writeFile({ fileName: outFile });
   // drop bare folder entries from the ZIP (they break some cloud previewers)
-  const zip = await JSZip.loadAsync(fs.readFileSync(outFile));
-  Object.keys(zip.files).filter(k => zip.files[k].dir).forEach(k => zip.remove(k));
-  fs.writeFileSync(outFile, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  // (JSZip.remove() on a folder deletes its contents too, so copy the real files into a fresh zip,
+  //  keeping [Content_Types].xml first as Office/Keynote expect)
+  const src = await JSZip.loadAsync(fs.readFileSync(outFile));
+  const names = Object.keys(src.files).filter(k => !src.files[k].dir)
+    .sort((a, b) => (b === "[Content_Types].xml") - (a === "[Content_Types].xml"));
+  const clean = new JSZip();
+  for (const n of names) clean.file(n, await src.files[n].async("nodebuffer"), { createFolders: false });
+  fs.writeFileSync(outFile, await clean.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  const check = await JSZip.loadAsync(fs.readFileSync(outFile));
+  const count = Object.keys(check.files).length;
+  if (count !== names.length || !check.files["ppt/presentation.xml"]) throw new Error(`${deck.file}: repackaging lost files`);
   console.log(`${path.relative(ROOT, outFile)}: ${slides.length} slides`);
 }
 
