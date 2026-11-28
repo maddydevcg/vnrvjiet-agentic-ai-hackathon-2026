@@ -25,6 +25,9 @@ Saves every student's **lab-step progress** and **quiz scores** from the microsi
 
 > **Updating the script later:** after editing the code, use **Deploy → Manage deployments → ✏ Edit → Version: New version → Deploy**. This keeps the same URL. (A *new deployment* would create a new URL.)
 
+### Created the script at script.google.com instead (standalone)?
+That works too. Paste `Code.gs`, run **`setup`** once, and it creates a sheet named **VNR VJIET Bootcamp Progress** in your Drive and links to it automatically. The sheet's URL is printed under **Execution log**. Then deploy as in step 4.
+
 ## What students see
 
 - On their first lab or quiz page, a dialog asks for **roll number** (5–15 letters/digits) and **full name**. It's remembered in their browser.

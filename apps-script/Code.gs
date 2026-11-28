@@ -127,8 +127,18 @@ function rows_(def) {
   return last > 1 ? sh.getRange(2, 1, last - 1, def.headers.length).getValues() : [];
 }
 
-function sheet_(def) {
+/* Works both as a sheet-bound script (Extensions → Apps Script) and as a standalone
+   project: standalone scripts use the spreadsheet whose ID setup() stored. */
+function ss_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss) return ss;
+  var id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  if (!id) throw new Error("No spreadsheet linked. Run setup() once from the Apps Script editor.");
+  return SpreadsheetApp.openById(id);
+}
+
+function sheet_(def) {
+  var ss = ss_();
   var sh = ss.getSheetByName(def.name);
   if (!sh) {
     sh = ss.insertSheet(def.name);
@@ -171,7 +181,12 @@ function json_(obj) {
 /* ── One-time setup: run this once from the Apps Script editor ─────────── */
 
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var props = PropertiesService.getScriptProperties();
+  if (!SpreadsheetApp.getActiveSpreadsheet() && !props.getProperty("SHEET_ID")) {
+    var created = SpreadsheetApp.create("VNR VJIET Bootcamp Progress");
+    props.setProperty("SHEET_ID", created.getId());
+  }
+  var ss = ss_();
   ss.setSpreadsheetTimeZone(TZ);
   [SHEETS.students, SHEETS.progress, SHEETS.quizzes].forEach(sheet_);
   sheet_(SHEETS.progress).hideColumns(1);
@@ -206,4 +221,5 @@ function setup() {
   sum.setColumnWidth(1, 200);
   sum.autoResizeColumns(2, 3);
   SpreadsheetApp.flush();
+  Logger.log("Progress sheet ready: " + ss.getUrl());
 }
