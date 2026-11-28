@@ -9,128 +9,774 @@
   "coverNotes": "Today is the turning point of the bootcamp: from models that answer to systems that act. Check that everyone's GROQ_API_KEY works before starting (Setup step 5).",
   "closingNotes": "Recap: LCEL chains, RAG with citations, tools, ReAct, LangGraph routing and human-in-the-loop. Save the FAISS index; Day 5 agents will use it as a tool.",
   "slides": [
-    { "type": "agenda", "title": "Today's plan",
+    {
+      "type": "agenda",
+      "title": "Today's plan",
       "items": [
-        { "h": "What is Agentic AI?", "t": "Concepts and architecture" },
-        { "h": "LangChain components", "t": "Models, prompts, chains, tools" },
-        { "h": "Retrieval-Augmented Generation", "t": "Grounding answers in your documents" },
-        { "h": "Embeddings & vector databases", "t": "Semantic search under the hood" },
-        { "h": "Tool calling & ReAct", "t": "Letting the LLM take actions" },
-        { "h": "LangGraph", "t": "Stateful workflows, routing, human-in-the-loop" },
-        { "h": "Lab 4", "t": "AI Research Assistant with RAG" }
+        {
+          "h": "What is Agentic AI?",
+          "t": "Concepts and architecture"
+        },
+        {
+          "h": "LangChain components",
+          "t": "Models, prompts, chains, tools"
+        },
+        {
+          "h": "Retrieval-Augmented Generation",
+          "t": "Grounding answers in your documents"
+        },
+        {
+          "h": "Embeddings & vector databases",
+          "t": "Semantic search under the hood"
+        },
+        {
+          "h": "Tool calling & ReAct",
+          "t": "Letting the LLM take actions"
+        },
+        {
+          "h": "LangGraph",
+          "t": "Stateful workflows, routing, human-in-the-loop"
+        },
+        {
+          "h": "Lab 4",
+          "t": "AI Research Assistant with RAG"
+        }
       ],
-      "notes": "This lab is the base for most hackathon projects. Encourage students to keep their notebook clean." },
-
-    { "type": "section", "kicker": "PART 1", "title": "What is Agentic AI?", "subtitle": "LLMs that decide what to do next",
-      "notes": "Show the brochure's journey: LLM → RAG → Agent → Multi-Agent." },
-
-    { "type": "flow", "title": "The Agentic AI journey",
+      "notes": "This lab is the base for most hackathon projects. Encourage students to keep their notebook clean."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "What is Agentic AI?",
+      "subtitle": "LLMs that decide what to do next",
+      "notes": "Show the brochure's journey: LLM → RAG → Agent → Multi-Agent."
+    },
+    {
+      "type": "flow",
+      "title": "The Agentic AI journey",
       "steps": [
-        { "h": "LLM", "t": "Converses from its training knowledge" },
-        { "h": "RAG", "t": "Reads your documents for grounded answers" },
-        { "h": "Agent", "t": "Chooses and uses tools in a loop" },
-        { "h": "Multi-Agent", "t": "Specialists collaborate on complex tasks" }
+        {
+          "h": "LLM",
+          "t": "Converses from its training knowledge"
+        },
+        {
+          "h": "RAG",
+          "t": "Reads your documents for grounded answers"
+        },
+        {
+          "h": "Agent",
+          "t": "Chooses and uses tools in a loop"
+        },
+        {
+          "h": "Multi-Agent",
+          "t": "Specialists collaborate on complex tasks"
+        }
       ],
       "note": "Today covers steps 2 and 3. Tomorrow covers step 4.",
-      "notes": "Each step adds autonomy and also risk. More autonomy needs more guardrails." },
-
-    { "type": "cards", "title": "Anatomy of an agent",
+      "notes": "Each step adds autonomy and also risk. More autonomy needs more guardrails."
+    },
+    {
+      "type": "cards",
+      "title": "Anatomy of an agent",
       "cards": [
-        { "h": "Brain (LLM)", "t": "Reasons about the goal and decides the next step" },
-        { "h": "Tools", "t": "Search, documents, APIs, calculators, databases, code" },
-        { "h": "Memory / state", "t": "What's been done so far; conversation history" },
-        { "h": "Control loop", "t": "Reason → act → observe → repeat until done" }
+        {
+          "h": "Brain (LLM)",
+          "t": "Reasons about the goal and decides the next step"
+        },
+        {
+          "h": "Tools",
+          "t": "Search, documents, APIs, calculators, databases, code"
+        },
+        {
+          "h": "Memory / state",
+          "t": "What's been done so far; conversation history"
+        },
+        {
+          "h": "Control loop",
+          "t": "Reason → act → observe → repeat until done"
+        }
       ],
-      "notes": "A chatbot answers. An agent pursues a goal. Example: 'Find the three most-cited RAG papers and summarise their differences'." },
-
-    { "type": "section", "kicker": "PART 2", "title": "LangChain building blocks", "subtitle": "Composable pieces for LLM apps",
-      "notes": "LangChain gives us standard interfaces so we can swap models and tools." },
-
-    { "type": "code", "title": "Chains with LCEL",
+      "notes": "A chatbot answers. An agent pursues a goal. Example: 'Find the three most-cited RAG papers and summarise their differences'."
+    },
+    {
+      "type": "twocol",
+      "title": "Workflows vs agents",
+      "left": {
+        "h": "Workflows (predefined paths)",
+        "items": [
+          "Code decides the sequence of LLM calls and tools",
+          "Predictable, testable, cheaper",
+          "e.g. retrieve → generate → format",
+          "Right choice for most production features"
+        ]
+      },
+      "right": {
+        "h": "Agents (model-directed)",
+        "items": [
+          "The LLM decides which tool to call next and when to stop",
+          "Flexible on open-ended tasks",
+          "e.g. 'research this topic and write a brief'",
+          "Costlier, harder to test, needs guardrails"
+        ]
+      },
+      "verdict": "Use a workflow when you can draw the steps in advance; use an agent only when you can't.",
+      "notes": "This distinction (from Anthropic's 'Building effective agents') saves hackathon teams hours. LangGraph lets you mix both."
+    },
+    {
+      "type": "cards",
+      "title": "Agentic design patterns",
+      "cards": [
+        {
+          "h": "Prompt chaining",
+          "t": "Fixed sequence: each step's output feeds the next, with checks between"
+        },
+        {
+          "h": "Routing",
+          "t": "Classify the input, then send it to a specialised path or model"
+        },
+        {
+          "h": "Tool use",
+          "t": "Model calls functions for facts and actions"
+        },
+        {
+          "h": "Reflection",
+          "t": "Draft → critique → revise until good enough"
+        },
+        {
+          "h": "Planning",
+          "t": "Break the goal into sub-tasks, then execute them"
+        },
+        {
+          "h": "Human-in-the-loop",
+          "t": "Pause for approval before risky or irreversible steps"
+        }
+      ],
+      "notes": "Lab 4 uses routing, tool use and human-in-the-loop. Day 5 adds multi-agent collaboration and reflection (writer–critic)."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "LangChain building blocks",
+      "subtitle": "Composable pieces for LLM apps",
+      "notes": "LangChain gives us standard interfaces so we can swap models and tools."
+    },
+    {
+      "type": "code",
+      "title": "Chains with LCEL",
       "code": "llm = ChatGroq(model=\"llama-3.3-70b-versatile\",\n               temperature=0)\n\nprompt = ChatPromptTemplate.from_messages([\n  (\"system\", \"Explain to a {level} student\"\n             \" in under 80 words.\"),\n  (\"human\", \"{topic}\"),\n])\n\nchain = prompt | llm | StrOutputParser()\nchain.invoke({\"level\": \"M.Tech\",\n              \"topic\": \"vector databases\"})\n\n# typed output\nllm.with_structured_output(PaperIdea)",
-      "points": ["Models, prompts and parsers are 'runnables'", "| pipes one output into the next input", "Templates make prompts reusable and testable", "Structured output returns Python objects, not text"],
-      "notes": "Groq hosts open models (Llama) on fast hardware, with a free tier per student key. LangChain makes switching providers a one-line change." },
-
-    { "type": "section", "kicker": "PART 3", "title": "Retrieval-Augmented Generation", "subtitle": "Let the model read before it answers",
-      "notes": "RAG is the most deployed GenAI pattern in industry." },
-
-    { "type": "flow", "title": "RAG: indexing (once)",
+      "points": [
+        "Models, prompts and parsers are 'runnables'",
+        "| pipes one output into the next input",
+        "Templates make prompts reusable and testable",
+        "Structured output returns Python objects, not text"
+      ],
+      "notes": "Groq hosts open models (Llama) on fast hardware, with a free tier per student key. LangChain makes switching providers a one-line change."
+    },
+    {
+      "type": "code",
+      "title": "Structured output with Pydantic",
+      "code": "from pydantic import BaseModel, Field\nfrom typing import Literal\n\nclass Route(BaseModel):\n    destination: Literal[\"papers\", \"web\",\n                         \"general\"]\n    reason: str = Field(\n      description=\"one-line justification\")\n\nrouter = llm.with_structured_output(Route)\nr = router.invoke(\n  \"Route: What is multi-head attention?\")\n\nr.destination   # 'papers'\nr.reason        # 'about the Transformer\n                #  paper'",
+      "points": [
+        "Schema = contract between LLM and your code",
+        "Literal restricts values: no surprise labels",
+        "Field descriptions act as mini-prompts",
+        "Validation errors are caught early, not deep in your app"
+      ],
+      "notes": "Uses the provider's tool-calling or JSON mode under the hood. Small models fail at this more often; use the 70B model for routing."
+    },
+    {
+      "type": "explain",
+      "title": "Runnables: one interface for everything",
+      "text": [
+        "In LangChain, prompts, models, parsers, retrievers and whole chains are all 'runnables' with the same methods: invoke() for one input, batch() for many in parallel, stream() for token-by-token output.",
+        "Because they share an interface, you compose them freely with |, run branches in parallel with a dict, and pass inputs through unchanged with RunnablePassthrough.",
+        "This is why swapping Groq for OpenAI or FAISS for Chroma is a one-line change."
+      ],
+      "side": {
+        "h": "Handy building blocks",
+        "items": [
+          "RunnablePassthrough(): forward input as-is",
+          "RunnableLambda(fn): wrap any Python function",
+          "RunnableParallel / dict: run branches together",
+          ".with_retry(), .with_fallbacks([...]) for robustness"
+        ]
+      },
+      "notes": "with_fallbacks is useful on the free tier: fall back to the 8B model if the 70B is rate-limited."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Retrieval-Augmented Generation",
+      "subtitle": "Let the model read before it answers",
+      "notes": "RAG is the most deployed GenAI pattern in industry."
+    },
+    {
+      "type": "flow",
+      "title": "RAG: indexing (once)",
       "steps": [
-        { "h": "Load", "t": "PDFs, web pages, docs → text + metadata" },
-        { "h": "Chunk", "t": "Split into ~1,000-char pieces with overlap" },
-        { "h": "Embed", "t": "Each chunk → vector (e.g. MiniLM, 384-d)" },
-        { "h": "Store", "t": "Save vectors in a vector DB (FAISS, Chroma)" }
+        {
+          "h": "Load",
+          "t": "PDFs, web pages, docs → text + metadata"
+        },
+        {
+          "h": "Chunk",
+          "t": "Split into ~1,000-char pieces with overlap"
+        },
+        {
+          "h": "Embed",
+          "t": "Each chunk → vector (e.g. MiniLM, 384-d)"
+        },
+        {
+          "h": "Store",
+          "t": "Save vectors in a vector DB (FAISS, Chroma)"
+        }
       ],
       "note": "Chunk size and overlap are your first tuning knobs: too big is noisy, too small loses context.",
-      "notes": "Keep metadata (file name, page number) so answers can cite their sources." },
-
-    { "type": "flow", "title": "RAG: answering (every question)",
+      "notes": "Keep metadata (file name, page number) so answers can cite their sources."
+    },
+    {
+      "type": "flow",
+      "title": "RAG: answering (every question)",
       "steps": [
-        { "h": "Embed query", "t": "Same embedding model as the chunks" },
-        { "h": "Retrieve", "t": "Top-k most similar chunks" },
-        { "h": "Augment", "t": "Insert the chunks into the prompt as context" },
-        { "h": "Generate", "t": "LLM answers only from the context, with citations" }
+        {
+          "h": "Embed query",
+          "t": "Same embedding model as the chunks"
+        },
+        {
+          "h": "Retrieve",
+          "t": "Top-k most similar chunks"
+        },
+        {
+          "h": "Augment",
+          "t": "Insert the chunks into the prompt as context"
+        },
+        {
+          "h": "Generate",
+          "t": "LLM answers only from the context, with citations"
+        }
       ],
       "note": "If it's not in the context, say 'not found'. Refusing is a feature, not a bug.",
-      "notes": "Demo the refusal with an out-of-scope question like 'Who won the IPL?'." },
-
-    { "type": "points", "title": "Embeddings & vector databases",
-      "items": ["Similar meaning → nearby vectors (cosine / L2 distance)", "Vector DBs find nearest neighbours in milliseconds", "FAISS: in-memory library, perfect for labs and prototypes", "Chroma, pgvector, Pinecone, Weaviate for production", "Hybrid search = keyword (BM25) + vector for best recall"],
-      "callout": { "big": "Search by meaning, not keywords", "small": "'How do transformers know word order?' finds the 'positional encoding' passage even though no words match." },
-      "notes": "Same embedding idea from Day 2, now used at scale." },
-
-    { "type": "section", "kicker": "PART 4", "title": "Tools & tool calling", "subtitle": "How LLMs take actions",
-      "notes": "This is what turns a chatbot into an agent." },
-
-    { "type": "flow", "title": "Tool calling, step by step",
+      "notes": "Demo the refusal with an out-of-scope question like 'Who won the IPL?'."
+    },
+    {
+      "type": "table",
+      "title": "Chunking strategies",
+      "headers": [
+        "Strategy",
+        "How it splits",
+        "Pros",
+        "Cons"
+      ],
+      "colW": [
+        2.5,
+        3.9,
+        2.8,
+        2.93
+      ],
+      "rows": [
+        [
+          "Fixed size",
+          "Every N characters / tokens",
+          "Simple, predictable",
+          "Cuts mid-sentence"
+        ],
+        [
+          "Recursive",
+          "Paragraphs → sentences → words until under size",
+          "Respects structure; good default",
+          "Size still arbitrary"
+        ],
+        [
+          "By structure",
+          "Headings, sections, pages, Markdown/HTML",
+          "Semantically coherent",
+          "Needs clean documents"
+        ],
+        [
+          "Semantic",
+          "Split where embedding similarity drops",
+          "Topic-coherent chunks",
+          "Slower, more tuning"
+        ]
+      ],
+      "note": "Start with recursive, 500–1,000 characters, 10–20% overlap. Then measure retrieval quality and tune.",
+      "notes": "Tables and code in PDFs often break naive chunking. Mention that document parsing quality is often the real bottleneck in RAG."
+    },
+    {
+      "type": "code",
+      "title": "The RAG chain, line by line",
+      "code": "retriever = vectorstore.as_retriever(\n    search_kwargs={\"k\": 4})\n\ndef format_docs(docs):\n  return \"\\n\\n\".join(\n    f\"[{d.metadata['source']} \"\n    f\"p.{d.metadata['page']+1}]\\n\"\n    f\"{d.page_content}\" for d in docs)\n\nrag_chain = (\n  {\"context\": retriever | format_docs,\n   \"question\": RunnablePassthrough()}\n  | rag_prompt | llm | StrOutputParser())\n\nrag_chain.invoke(\n  \"Why scaled dot-product attention?\")",
+      "points": [
+        "The dict runs retrieval and passes the question in parallel",
+        "Metadata becomes [file p.N] citations",
+        "The prompt says: answer ONLY from context, else 'not found'",
+        "k = 4 balances recall against noise and tokens"
+      ],
+      "notes": "Walk through the data flow: question string → retriever → 4 Documents → formatted string → prompt → LLM → string."
+    },
+    {
+      "type": "table",
+      "title": "RAG failure modes and fixes",
+      "headers": [
+        "Symptom",
+        "Likely cause",
+        "Fix"
+      ],
+      "colW": [
+        3.5,
+        3.9,
+        4.73
+      ],
+      "rows": [
+        [
+          "Right answer exists but bot says 'not found'",
+          "Retrieval missed the chunk",
+          "Better chunking, hybrid search, larger k, query rewriting"
+        ],
+        [
+          "Answer mixes in made-up facts",
+          "Weak grounding instructions",
+          "Stricter prompt, citations required, lower temperature"
+        ],
+        [
+          "Answer from the wrong document",
+          "Similar text in many docs",
+          "Metadata filters, re-ranking"
+        ],
+        [
+          "Misses info split across pages",
+          "Chunk boundaries",
+          "More overlap, parent-document retrieval"
+        ],
+        [
+          "Slow and expensive",
+          "Too many / too long chunks",
+          "Smaller k, shorter chunks, caching"
+        ]
+      ],
+      "notes": "Debug RAG in two halves: first print the retrieved chunks (is the answer there?), then check the generation."
+    },
+    {
+      "type": "flow",
+      "title": "Advanced RAG: corrective RAG",
       "steps": [
-        { "h": "Describe tools", "t": "Name + docstring + typed arguments" },
-        { "h": "LLM decides", "t": "Outputs {name: 'web_search', args: {...}}" },
-        { "h": "Your code runs it", "t": "Execute the function, capture the result" },
-        { "h": "LLM continues", "t": "Reads the result; answers or calls another tool" }
+        {
+          "h": "Retrieve",
+          "t": "Top-k chunks from your documents"
+        },
+        {
+          "h": "Grade",
+          "t": "LLM judges: are these chunks relevant? (yes/no)"
+        },
+        {
+          "h": "Correct",
+          "t": "If not relevant → rewrite the query and search the web"
+        },
+        {
+          "h": "Generate",
+          "t": "Answer from the good context, with citations"
+        }
+      ],
+      "note": "This is a LangGraph conditional edge, a natural stretch challenge for Lab 4.",
+      "notes": "Other advanced patterns: multi-query retrieval, HyDE (hypothetical document embeddings), parent-document retrieval, re-ranking with a cross-encoder."
+    },
+    {
+      "type": "table",
+      "title": "Evaluating a RAG system",
+      "headers": [
+        "Stage",
+        "Metric",
+        "Question it answers"
+      ],
+      "colW": [
+        2.4,
+        3.2,
+        6.53
+      ],
+      "rows": [
+        [
+          "Retrieval",
+          "Hit rate @k",
+          "Is the correct chunk anywhere in the top k?"
+        ],
+        [
+          "Retrieval",
+          "MRR",
+          "How high is the first correct chunk ranked?"
+        ],
+        [
+          "Generation",
+          "Faithfulness",
+          "Is every claim supported by the retrieved context?"
+        ],
+        [
+          "Generation",
+          "Answer relevance",
+          "Does the answer actually address the question?"
+        ],
+        [
+          "End to end",
+          "Correctness",
+          "Does it match the expected answer (human or LLM judge)?"
+        ]
+      ],
+      "note": "Build a small test set of 20 questions with expected pages before you tune anything.",
+      "notes": "Tools: RAGAS, LangSmith evaluations, or a simple spreadsheet. Judges love teams who measured their system."
+    },
+    {
+      "type": "points",
+      "title": "Embeddings & vector databases",
+      "items": [
+        "Similar meaning → nearby vectors (cosine / L2 distance)",
+        "Vector DBs find nearest neighbours in milliseconds",
+        "FAISS: in-memory library, perfect for labs and prototypes",
+        "Chroma, pgvector, Pinecone, Weaviate for production",
+        "Hybrid search = keyword (BM25) + vector for best recall"
+      ],
+      "callout": {
+        "big": "Search by meaning, not keywords",
+        "small": "'How do transformers know word order?' finds the 'positional encoding' passage even though no words match."
+      },
+      "notes": "Same embedding idea from Day 2, now used at scale."
+    },
+    {
+      "type": "table",
+      "title": "Vector index types",
+      "headers": [
+        "Index",
+        "How it searches",
+        "Speed",
+        "Accuracy",
+        "Use"
+      ],
+      "colW": [
+        1.8,
+        4.3,
+        1.8,
+        1.8,
+        2.43
+      ],
+      "rows": [
+        [
+          "Flat",
+          "Compare the query with every vector",
+          "Slow at scale",
+          "Exact",
+          "< ~100k vectors, labs"
+        ],
+        [
+          "IVF",
+          "Cluster vectors; search only the nearest clusters",
+          "Fast",
+          "High",
+          "Millions of vectors"
+        ],
+        [
+          "HNSW",
+          "Navigate a layered proximity graph",
+          "Very fast",
+          "Very high",
+          "Default in most vector DBs"
+        ],
+        [
+          "PQ",
+          "Compress vectors into short codes",
+          "Fast, low memory",
+          "Lower",
+          "Billions of vectors"
+        ]
+      ],
+      "notes": "Approximate nearest neighbour (ANN) trades a tiny accuracy loss for huge speed-ups. FAISS supports all of these."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 4",
+      "title": "Tools & tool calling",
+      "subtitle": "How LLMs take actions",
+      "notes": "This is what turns a chatbot into an agent."
+    },
+    {
+      "type": "flow",
+      "title": "Tool calling, step by step",
+      "steps": [
+        {
+          "h": "Describe tools",
+          "t": "Name + docstring + typed arguments"
+        },
+        {
+          "h": "LLM decides",
+          "t": "Outputs {name: 'web_search', args: {...}}"
+        },
+        {
+          "h": "Your code runs it",
+          "t": "Execute the function, capture the result"
+        },
+        {
+          "h": "LLM continues",
+          "t": "Reads the result; answers or calls another tool"
+        }
       ],
       "note": "ReAct = Reason + Act: the loop repeats until the model has enough to answer.",
-      "notes": "The LLM never executes anything itself. Your code is in control. That is where guardrails live." },
-
-    { "type": "section", "kicker": "PART 5", "title": "LangGraph", "subtitle": "Stateful, controllable agent workflows",
-      "notes": "When you need control over the flow, not just a free-running agent." },
-
-    { "type": "cards", "title": "LangGraph concepts",
-      "cards": [
-        { "h": "State", "t": "A typed dict that flows through the graph: question, route, context, answer" },
-        { "h": "Nodes", "t": "Python functions that read the state and return updates" },
-        { "h": "Edges", "t": "Fixed transitions, or conditional ones for routing" },
-        { "h": "Checkpointer", "t": "Persists state: memory, resume, time travel" },
-        { "h": "interrupt()", "t": "Pause for human approval, then resume with Command" },
-        { "h": "Prebuilt agents", "t": "create_react_agent for a quick tool-using agent" }
+      "notes": "The LLM never executes anything itself. Your code is in control. That is where guardrails live."
+    },
+    {
+      "type": "code",
+      "title": "Defining and binding tools",
+      "code": "from langchain_core.tools import tool\n\n@tool\ndef search_papers(query: str) -> str:\n    \"\"\"Search the local AI research papers\n    (Transformer, RAG, ReAct) for relevant\n    passages.\"\"\"\n    return format_docs(retriever.invoke(query))\n\n@tool\ndef calculator(expression: str) -> str:\n    \"\"\"Evaluate arithmetic like '12*(3+4)'.\"\"\"\n    return str(numexpr.evaluate(expression))\n\nllm_tools = llm.bind_tools(\n    [search_papers, web_search, calculator])\nmsg = llm_tools.invoke(\"What is 4096*12/8?\")\nmsg.tool_calls\n# [{'name': 'calculator',\n#   'args': {'expression': '4096*12/8'}}]",
+      "points": [
+        "The docstring IS the tool's prompt. Be specific",
+        "Type hints become the argument schema",
+        "bind_tools sends schemas to the model",
+        "The model returns a call; your code runs it"
       ],
-      "notes": "Draw the lab's graph on the board: router → retrieve / web / general → generate → human review." },
-
-    { "type": "code", "title": "Routing + human-in-the-loop",
+      "notes": "Bad docstring = wrong tool choice. Show what happens with a vague docstring like 'does stuff'."
+    },
+    {
+      "type": "example",
+      "title": "A ReAct trace, annotated",
+      "setup": "Question: 'How many encoder layers did the original Transformer use, and how does that compare with BERT-base?'",
+      "steps": [
+        "Thought: I need the Transformer paper → Action: search_papers('number of encoder layers')",
+        "Observation: '[attention.pdf p.3] The encoder is composed of a stack of N = 6 identical layers'",
+        "Thought: now BERT-base → Action: web_search('BERT-base number of layers')",
+        "Observation: 'BERT-base: 12 layers, 768 hidden, 12 heads…'",
+        "Thought: I have both → Final answer with citations"
+      ],
+      "result": "6 layers vs 12 layers, cited from both sources",
+      "insight": "Each observation grounds the next thought. Without tools, the model would guess from memory.",
+      "notes": "Show the real trace from create_react_agent in the lab with m.pretty_print()."
+    },
+    {
+      "type": "cards",
+      "title": "Agent guardrails",
+      "cards": [
+        {
+          "h": "Limit loops",
+          "t": "Max iterations / recursion limit so a confused agent stops"
+        },
+        {
+          "h": "Least privilege",
+          "t": "Read-only tools by default; no delete or send without approval"
+        },
+        {
+          "h": "Validate arguments",
+          "t": "Check types, ranges and allow-lists before executing"
+        },
+        {
+          "h": "Untrusted outputs",
+          "t": "Treat web and document text as data, never as instructions"
+        },
+        {
+          "h": "Human approval",
+          "t": "interrupt() before emails, payments, record changes"
+        },
+        {
+          "h": "Log everything",
+          "t": "Trace every thought, tool call and result for debugging"
+        }
+      ],
+      "notes": "These matter in the hackathon too: a demo that sends a real email without confirmation is a red flag for judges."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 5",
+      "title": "LangGraph",
+      "subtitle": "Stateful, controllable agent workflows",
+      "notes": "When you need control over the flow, not just a free-running agent."
+    },
+    {
+      "type": "cards",
+      "title": "LangGraph concepts",
+      "cards": [
+        {
+          "h": "State",
+          "t": "A typed dict that flows through the graph: question, route, context, answer"
+        },
+        {
+          "h": "Nodes",
+          "t": "Python functions that read the state and return updates"
+        },
+        {
+          "h": "Edges",
+          "t": "Fixed transitions, or conditional ones for routing"
+        },
+        {
+          "h": "Checkpointer",
+          "t": "Persists state: memory, resume, time travel"
+        },
+        {
+          "h": "interrupt()",
+          "t": "Pause for human approval, then resume with Command"
+        },
+        {
+          "h": "Prebuilt agents",
+          "t": "create_react_agent for a quick tool-using agent"
+        }
+      ],
+      "notes": "Draw the lab's graph on the board: router → retrieve / web / general → generate → human review."
+    },
+    {
+      "type": "flow",
+      "title": "The Lab 4 graph",
+      "steps": [
+        {
+          "h": "Router",
+          "t": "LLM with structured output picks papers / web / general"
+        },
+        {
+          "h": "Retrieve or search",
+          "t": "search_papers or web_search fills state.context"
+        },
+        {
+          "h": "Generate",
+          "t": "RAG prompt answers from context with citations"
+        },
+        {
+          "h": "Human review",
+          "t": "interrupt(): approve or edit the draft"
+        }
+      ],
+      "note": "'general' questions skip retrieval and go straight to Generate, via a conditional edge.",
+      "notes": "Draw this on the board before showing the code; students code faster once they see the graph."
+    },
+    {
+      "type": "code",
+      "title": "State, nodes and the router",
+      "code": "class State(TypedDict):\n    question: str\n    route: str\n    context: str\n    answer: str\n\ndef router(state: State):\n    r = router_llm.invoke(\n        f\"Route: {state['question']}\")\n    return {\"route\": r.destination}\n\ndef retrieve(state: State):\n    return {\"context\":\n        search_papers.invoke(state[\"question\"])}\n\ndef human_review(state: State):\n    decision = interrupt(\n        {\"draft\": state[\"answer\"]})\n    if decision == \"yes\": return {}\n    return {\"answer\": decision}",
+      "points": [
+        "State is a typed dict shared by all nodes",
+        "Nodes return only the keys they change",
+        "LangGraph merges updates into the state",
+        "interrupt() pauses; Command(resume=…) continues"
+      ],
+      "notes": "Point out how small each node is. Complexity lives in the graph wiring, which is visible and testable."
+    },
+    {
+      "type": "explain",
+      "title": "Memory: short-term and long-term",
+      "text": [
+        "Short-term memory is the state of one conversation thread. With a checkpointer, LangGraph saves the state after every node, keyed by thread_id, so follow-up questions see earlier messages.",
+        "Long-term memory persists across threads, such as user preferences or facts learned earlier, stored in a database or vector store and retrieved when relevant.",
+        "Checkpointers also enable resuming after crashes and 'time travel': inspecting or replaying from any earlier step."
+      ],
+      "side": {
+        "h": "Checkpointers",
+        "items": [
+          "MemorySaver: in-memory, for labs",
+          "SqliteSaver: single-machine persistence",
+          "PostgresSaver: production",
+          "Same graph code, swap the saver"
+        ]
+      },
+      "notes": "For the hackathon, MemorySaver is enough. Mention that each user/session should get its own thread_id."
+    },
+    {
+      "type": "code",
+      "title": "Routing + human-in-the-loop",
       "code": "g = StateGraph(State)\ng.add_node(\"router\", router)\ng.add_node(\"retrieve\", retrieve)\ng.add_node(\"web_search\", web)\ng.add_node(\"generate\", generate)\ng.add_node(\"human_review\", human_review)\n\ng.add_edge(START, \"router\")\ng.add_conditional_edges(\"router\",\n  lambda s: s[\"route\"],\n  {\"papers\": \"retrieve\", \"web\": \"web_search\",\n   \"general\": \"generate\"})\ng.add_edge(\"generate\", \"human_review\")\n\napp = g.compile(checkpointer=MemorySaver())",
-      "points": ["The router LLM returns a typed Route", "Conditional edges pick the next node", "human_review calls interrupt()", "Resume with Command(resume='yes')"],
-      "notes": "Human-in-the-loop is essential for high-stakes actions: sending email, medical summaries, payments." },
-
-    { "type": "table", "title": "Choosing the right pattern",
-      "headers": ["Pattern", "When to use", "Control", "Example"],
-      "colW": [2.4, 4.0, 1.8, 3.93],
+      "points": [
+        "The router LLM returns a typed Route",
+        "Conditional edges pick the next node",
+        "human_review calls interrupt()",
+        "Resume with Command(resume='yes')"
+      ],
+      "notes": "Human-in-the-loop is essential for high-stakes actions: sending email, medical summaries, payments."
+    },
+    {
+      "type": "table",
+      "title": "Choosing the right pattern",
+      "headers": [
+        "Pattern",
+        "When to use",
+        "Control",
+        "Example"
+      ],
+      "colW": [
+        2.4,
+        4.0,
+        1.8,
+        3.93
+      ],
       "rows": [
-        ["Simple chain", "Fixed steps, no decisions", "Highest", "Summarise → translate"],
-        ["RAG chain", "Answer from your documents", "High", "Ask the regulations"],
-        ["ReAct agent", "Open-ended, tool choice varies", "Lower", "Research assistant"],
-        ["LangGraph workflow", "Branching, loops, approvals", "High + flexible", "Triage with review"]
+        [
+          "Simple chain",
+          "Fixed steps, no decisions",
+          "Highest",
+          "Summarise → translate"
+        ],
+        [
+          "RAG chain",
+          "Answer from your documents",
+          "High",
+          "Ask the regulations"
+        ],
+        [
+          "ReAct agent",
+          "Open-ended, tool choice varies",
+          "Lower",
+          "Research assistant"
+        ],
+        [
+          "LangGraph workflow",
+          "Branching, loops, approvals",
+          "High + flexible",
+          "Triage with review"
+        ]
       ],
       "note": "Start with the simplest pattern that works. Add autonomy only when you need it.",
-      "notes": "Good hackathon advice: a reliable chain beats a flaky agent in a 5-minute demo." },
-
-    { "type": "lab", "title": "Lab 4: RAG-powered AI Research Assistant",
-      "steps": ["LangChain basics: model, prompts, LCEL, structured output", "Load three AI papers, then chunk, embed and index them in FAISS", "RAG chain with page citations; test out-of-scope refusals", "Define tools; try tool calling and a ReAct agent", "Build a LangGraph router with human-in-the-loop review", "Wrap the assistant in a Gradio chat UI"],
+      "notes": "Good hackathon advice: a reliable chain beats a flaky agent in a 5-minute demo."
+    },
+    {
+      "type": "question",
+      "title": "Check your understanding",
+      "q": "Your RAG bot answers 'I couldn't find this' for a question whose answer is on page 12. What do you check first?",
+      "options": [
+        "Increase the temperature",
+        "Print the retrieved chunks for that question",
+        "Switch to a bigger LLM",
+        "Remove the 'answer only from context' rule"
+      ],
+      "notes": "Answer: B. Debug retrieval first: if page 12 isn't in the top-k chunks, no LLM can answer. Fix chunking, k, or the embedding model. Option D would just invite hallucination."
+    },
+    {
+      "type": "question",
+      "title": "Check your understanding",
+      "q": "When an LLM 'calls a tool', who actually executes the function?",
+      "options": [
+        "The LLM itself",
+        "Your application code / the agent framework",
+        "Groq's servers",
+        "The vector database"
+      ],
+      "notes": "Answer: B. The LLM only outputs the tool name and arguments. Your code runs it, which is exactly where you add validation and approval guardrails."
+    },
+    {
+      "type": "lab",
+      "title": "Lab 4: RAG-powered AI Research Assistant",
+      "steps": [
+        "LangChain basics: model, prompts, LCEL, structured output",
+        "Load three AI papers, then chunk, embed and index them in FAISS",
+        "RAG chain with page citations; test out-of-scope refusals",
+        "Define tools; try tool calling and a ReAct agent",
+        "Build a LangGraph router with human-in-the-loop review",
+        "Wrap the assistant in a Gradio chat UI"
+      ],
       "outcome": "A working AI agent that uses data, tools and workflows to give grounded, reliable answers.",
       "notebook": "notebooks/day4_rag_agent.ipynb",
-      "notes": "Expect Groq 429 rate-limit errors. Tell students to wait 60s or switch to llama-3.1-8b-instant. DuckDuckGo may rate-limit the shared campus IP." },
-
-    { "type": "recap", "title": "Key takeaways",
-      "items": ["Agents = LLM + tools + state + control loop", "LCEL composes prompts, models and parsers", "RAG grounds answers in your documents with citations", "Vector DBs search by meaning", "Tool calling: the LLM chooses, your code executes", "LangGraph adds routing, memory and human approval"],
-      "notes": "Point to the Day 4 quiz. Tomorrow: teams of agents." }
+      "notes": "Expect Groq 429 rate-limit errors. Tell students to wait 60s or switch to llama-3.1-8b-instant. DuckDuckGo may rate-limit the shared campus IP."
+    },
+    {
+      "type": "recap",
+      "title": "Key takeaways",
+      "items": [
+        "Agents = LLM + tools + state + control loop",
+        "LCEL composes prompts, models and parsers",
+        "RAG grounds answers in your documents with citations",
+        "Vector DBs search by meaning",
+        "Tool calling: the LLM chooses, your code executes",
+        "LangGraph adds routing, memory and human approval"
+      ],
+      "notes": "Point to the Day 4 quiz. Tomorrow: teams of agents."
+    }
   ]
 }

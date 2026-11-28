@@ -15,6 +15,12 @@
  *   keyidea  {title, big, small?, chips?:[...]}
  *   lab      {title, steps:[...], outcome, notebook}
  *   recap    {title, items:[...]}
+ *   explain  {title, text:[paragraphs], side?:{h, items}}
+ *   formula  {title, formula, formulaSize?, where:[[symbol, meaning]], example?:{h, t}}
+ *   example  {title, setup, steps:[...], result, insight?}           worked example
+ *   matrix   {title, colLabels, rowLabels, cells:[[[num, label]x2]x2], metrics:[[name, calc]]}
+ *   twocol   {title, left:{h, items}, right:{h, items}, verdict?}
+ *   question {title, q, options:[4]}                                   answer goes in notes
  */
 const fs = require("fs");
 const path = require("path");
@@ -108,12 +114,14 @@ const R = {
       top = TOP + 0.65;
     }
     const cw = (CW - (cols - 1) * gap) / cols, ch = (BOTTOM - top - (rows - 1) * gap) / rows;
+    const longest = Math.max(...d.cards.map(c => (Array.isArray(c.t) ? c.t.join(" ") : c.t).length));
+    const bodySize = longest * (cols / 3) < 110 ? 16 : 14;
     d.cards.forEach((c, i) => {
       const x = MX + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
       s.addShape("roundRect", { x, y, w: cw, h: ch, rectRadius: 0.12, fill: { color: COL.tint }, line: { color: COL.tint }, objectName: `card-${i + 1}` });
       numberCircle(s, i + 1, x + 0.25, y + 0.25, 0.5);
       s.addText(c.h, { x: x + 0.9, y: y + 0.2, w: cw - 1.1, h: 0.6, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 17, bold: true, color: COL.navy, valign: "middle" });
-      const body = Array.isArray(c.t) ? bulletRuns(c.t, 14) : [{ text: c.t, options: { fontSize: 14, color: COL.ink } }];
+      const body = Array.isArray(c.t) ? bulletRuns(c.t, bodySize) : [{ text: c.t, options: { fontSize: bodySize, color: COL.ink } }];
       s.addText(body, { x: x + 0.25, y: y + 0.95, w: cw - 0.5, h: ch - 1.15, isTextBox: true, margin: 0, fontFace: BODY, valign: "top", paraSpaceAfter: 6 });
     });
   },
@@ -158,7 +166,7 @@ const R = {
   code(s, d) {
     const cw = 7.4;
     s.addShape("roundRect", { x: MX, y: TOP, w: cw, h: BOTTOM - TOP, rectRadius: 0.1, fill: { color: COL.code }, line: { color: COL.code }, objectName: "code-panel" });
-    s.addText(d.code, { x: MX + 0.3, y: TOP + 0.25, w: cw - 0.6, h: BOTTOM - TOP - 0.5, isTextBox: true, margin: 0, fontFace: "Courier New", fontSize: d.codeSize || 13, color: COL.codeText, valign: "top" });
+    s.addText(d.code, { x: MX + 0.3, y: TOP + 0.25, w: cw - 0.6, h: BOTTOM - TOP - 0.5, isTextBox: true, margin: 0, fontFace: "Courier New", fontSize: d.codeSize || (d.code.split("\n").length > 18 ? 12 : 13), color: COL.codeText, valign: "top" });
     const x = MX + cw + 0.45, w = CW - cw - 0.45;
     s.addText("Key points", { x, y: TOP, w, h: 0.5, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 18, bold: true, color: COL.blue });
     s.addText(bulletRuns(d.points, 15), { x, y: TOP + 0.6, w, h: BOTTOM - TOP - 0.6, isTextBox: true, margin: 0, fontFace: BODY, valign: "top" });
@@ -194,6 +202,109 @@ const R = {
     s.addText("NOTEBOOK", { x: x + 0.35, y: TOP + 3.45, w: w - 0.7, h: 0.4, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 14, bold: true, color: COL.yellow, charSpacing: 2 });
     s.addText([{ text: d.notebook, options: { breakLine: true } }, { text: `Guide: ${SITE}`, options: { fontSize: 12, color: COL.ice } }],
       { x: x + 0.35, y: TOP + 3.9, w: w - 0.7, h: 1.1, isTextBox: true, margin: 0, fontFace: BODY, fontSize: 15, color: COL.white, valign: "top" });
+  },
+
+  /* Deeper explanation: prose on the left, key terms panel on the right */
+  explain(s, d) {
+    const paras = Array.isArray(d.text) ? d.text : [d.text];
+    const lw = d.side ? 7.4 : CW;
+    s.addText(paras.map((p, i) => ({ text: p, options: { breakLine: i < paras.length - 1, paraSpaceAfter: 14 } })),
+      { x: MX, y: TOP, w: lw, h: BOTTOM - TOP, isTextBox: true, margin: 0, fontFace: BODY, fontSize: 17, color: COL.ink, valign: "top" });
+    if (d.side) {
+      const x = MX + lw + 0.45, w = CW - lw - 0.45;
+      s.addShape("roundRect", { x, y: TOP, w, h: BOTTOM - TOP, rectRadius: 0.12, fill: { color: COL.tint }, line: { color: COL.tint }, objectName: "side-panel" });
+      s.addText(d.side.h, { x: x + 0.3, y: TOP + 0.25, w: w - 0.6, h: 0.5, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 17, bold: true, color: COL.blue });
+      s.addText(bulletRuns(d.side.items, 15), { x: x + 0.3, y: TOP + 0.85, w: w - 0.6, h: BOTTOM - TOP - 1.1, isTextBox: true, margin: 0, fontFace: BODY, valign: "top" });
+    }
+  },
+
+  /* Formula in a dark box, symbol table below-left, example/insight panel right */
+  formula(s, d) {
+    s.addShape("roundRect", { x: MX, y: TOP, w: CW, h: 1.45, rectRadius: 0.12, fill: { color: COL.navy }, line: { color: COL.navy }, objectName: "formula-box" });
+    s.addText(d.formula, { x: MX + 0.4, y: TOP, w: CW - 0.8, h: 1.45, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: "Cambria", fontSize: d.formulaSize || 28, color: COL.yellow });
+    const y = TOP + 1.75, lw = d.example ? 7.2 : CW;
+    if (d.where) {
+      const rows = d.where.map((r, i) => [
+        { text: r[0], options: { bold: true, fontFace: "Cambria", fontSize: 16, color: COL.navy, fill: { color: i % 2 ? COL.white : COL.tint } } },
+        { text: r[1], options: { fontFace: BODY, fontSize: 15, color: COL.ink, fill: { color: i % 2 ? COL.white : COL.tint } } }]);
+      s.addTable(rows, { x: MX, y, w: lw, colW: [1.6, lw - 1.6], border: { type: "solid", pt: 0.5, color: "D6DEEE" },
+        margin: [0.05, 0.12, 0.05, 0.12], valign: "middle", rowH: Math.min(0.55, (BOTTOM - y) / rows.length) });
+    }
+    if (d.example) {
+      const x = MX + lw + 0.4, w = CW - lw - 0.4;
+      s.addShape("roundRect", { x, y, w, h: BOTTOM - y, rectRadius: 0.12, fill: { color: "FFF6D6" }, line: { color: "FFF6D6" }, objectName: "formula-example" });
+      s.addText(d.example.h || "Example", { x: x + 0.3, y: y + 0.2, w: w - 0.6, h: 0.45, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 16, bold: true, color: COL.navy });
+      s.addText(d.example.t, { x: x + 0.3, y: y + 0.75, w: w - 0.6, h: BOTTOM - y - 0.95, isTextBox: true, margin: 0, fontFace: BODY, fontSize: 15, color: COL.ink, valign: "top", paraSpaceAfter: 6 });
+    }
+  },
+
+  /* Worked example: setup strip, numbered calculation steps, result panel */
+  example(s, d) {
+    s.addShape("roundRect", { x: MX, y: TOP, w: CW, h: 0.85, rectRadius: 0.1, fill: { color: COL.tint }, line: { color: COL.tint } });
+    s.addText([{ text: "Setup  ", options: { bold: true, color: COL.blue } }, { text: d.setup, options: { color: COL.ink } }],
+      { x: MX + 0.3, y: TOP, w: CW - 0.6, h: 0.85, isTextBox: true, margin: 0, valign: "middle", fontFace: BODY, fontSize: 16 });
+    const y0 = TOP + 1.1, lw = 7.6, n = d.steps.length, rowH = Math.min(0.85, (BOTTOM - y0) / n);
+    d.steps.forEach((st, i) => {
+      const y = y0 + i * rowH;
+      numberCircle(s, i + 1, MX, y + 0.02, 0.42);
+      s.addText(st, { x: MX + 0.6, y, w: lw - 0.6, h: rowH - 0.05, isTextBox: true, margin: 0, fontFace: BODY, fontSize: 16, color: COL.ink, valign: "top" });
+    });
+    const x = MX + lw + 0.4, w = CW - lw - 0.4;
+    s.addShape("roundRect", { x, y: y0, w, h: BOTTOM - y0, rectRadius: 0.12, fill: { color: COL.navy }, line: { color: COL.navy }, objectName: "result" });
+    s.addText("RESULT", { x: x + 0.3, y: y0 + 0.3, w: w - 0.6, h: 0.4, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 14, bold: true, color: COL.yellow, charSpacing: 2 });
+    s.addText(d.result, { x: x + 0.3, y: y0 + 0.8, w: w - 0.6, h: 1.9, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 22, bold: true, color: COL.white, valign: "top" });
+    if (d.insight) s.addText(d.insight, { x: x + 0.3, y: y0 + 2.75, w: w - 0.6, h: BOTTOM - y0 - 2.95, isTextBox: true, margin: 0, fontFace: BODY, fontSize: 15, color: COL.ice, valign: "top" });
+  },
+
+  /* 2x2 confusion matrix with metric calculations */
+  matrix(s, d) {
+    const gx = MX + 1.7, gy = TOP + 0.75, cw = 2.45, ch = 1.85;
+    d.colLabels.forEach((l, i) => s.addText(l, { x: gx + i * (cw + 0.12), y: TOP, w: cw, h: 0.6, isTextBox: true, margin: 0, align: "center", valign: "bottom", fontFace: HEAD, fontSize: 15, bold: true, color: COL.navy }));
+    d.rowLabels.forEach((l, i) => s.addText(l, { x: MX, y: gy + i * (ch + 0.12), w: 1.6, h: ch, isTextBox: true, margin: 0, align: "right", valign: "middle", fontFace: HEAD, fontSize: 15, bold: true, color: COL.navy }));
+    d.cells.forEach((row, r) => row.forEach((c, k) => {
+      const x = gx + k * (cw + 0.12), y = gy + r * (ch + 0.12), good = r === k;
+      s.addShape("roundRect", { x, y, w: cw, h: ch, rectRadius: 0.1, fill: { color: good ? "DCF5E3" : "FDE2E2" }, line: { color: good ? "DCF5E3" : "FDE2E2" } });
+      s.addText(c[0], { x, y: y + 0.25, w: cw, h: 0.85, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: HEAD, fontSize: 32, bold: true, color: good ? COL.green : "B91C1C" });
+      s.addText(c[1], { x: x + 0.15, y: y + 1.1, w: cw - 0.3, h: 0.6, isTextBox: true, margin: 0, align: "center", valign: "top", fontFace: BODY, fontSize: 14, color: COL.ink });
+    }));
+    const x = MX + 7.1, w = CW - 7.1, rh = (BOTTOM - TOP) / d.metrics.length;
+    d.metrics.forEach((m, i) => {
+      const y = TOP + i * rh;
+      s.addShape("roundRect", { x, y, w, h: rh - 0.15, rectRadius: 0.08, fill: { color: COL.tint }, line: { color: COL.tint } });
+      s.addText([{ text: m[0] + "\n", options: { bold: true, color: COL.navy, fontSize: 16 } }, { text: m[1], options: { color: COL.ink, fontSize: 15 } }],
+        { x: x + 0.25, y, w: w - 0.5, h: rh - 0.15, isTextBox: true, margin: 0, valign: "middle", fontFace: BODY });
+    });
+  },
+
+  /* Two-column comparison */
+  twocol(s, d) {
+    const gap = 0.4, w = (CW - gap) / 2, h = (BOTTOM - TOP) - (d.verdict ? 1.05 : 0);
+    [d.left, d.right].forEach((col, i) => {
+      const x = MX + i * (w + gap);
+      s.addShape("roundRect", { x, y: TOP, w, h, rectRadius: 0.12, fill: { color: i ? "FFF6D6" : COL.tint }, line: { color: i ? "FFF6D6" : COL.tint }, objectName: `col-${i + 1}` });
+      s.addText(col.h, { x: x + 0.35, y: TOP + 0.25, w: w - 0.7, h: 0.55, isTextBox: true, margin: 0, fontFace: HEAD, fontSize: 20, bold: true, color: i ? COL.navy : COL.blue });
+      s.addText(bulletRuns(col.items, 16), { x: x + 0.35, y: TOP + 0.95, w: w - 0.7, h: h - 1.15, isTextBox: true, margin: 0, fontFace: BODY, valign: "top" });
+    });
+    if (d.verdict) {
+      s.addShape("roundRect", { x: MX, y: BOTTOM - 0.85, w: CW, h: 0.85, rectRadius: 0.1, fill: { color: COL.navy }, line: { color: COL.navy } });
+      s.addText(d.verdict, { x: MX + 0.3, y: BOTTOM - 0.85, w: CW - 0.6, h: 0.85, isTextBox: true, margin: 0, valign: "middle", fontFace: BODY, fontSize: 16, bold: true, color: COL.white });
+    }
+  },
+
+  /* In-class check: question + options; answer lives in the speaker notes */
+  question(s, d) {
+    s.addShape("ellipse", { x: MX, y: TOP + 0.1, w: 1.3, h: 1.3, fill: { color: COL.yellow }, line: { color: COL.yellow } });
+    s.addText("?", { x: MX, y: TOP + 0.1, w: 1.3, h: 1.3, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: HEAD, fontSize: 54, bold: true, color: COL.navy });
+    s.addText(d.q, { x: MX + 1.7, y: TOP, w: CW - 1.7, h: 1.6, isTextBox: true, margin: 0, valign: "middle", fontFace: HEAD, fontSize: 24, bold: true, color: COL.navy });
+    if (d.options) {
+      const letters = "ABCD", gap = 0.3, w = (CW - gap) / 2, h = 1.25;
+      d.options.forEach((o, i) => {
+        const x = MX + (i % 2) * (w + gap), y = TOP + 2.0 + Math.floor(i / 2) * (h + gap);
+        s.addShape("roundRect", { x, y, w, h, rectRadius: 0.1, fill: { color: COL.tint }, line: { color: COL.tint } });
+        numberCircle(s, letters[i], x + 0.25, y + h / 2 - 0.25, 0.5);
+        s.addText(o, { x: x + 0.95, y, w: w - 1.15, h, isTextBox: true, margin: 0, valign: "middle", fontFace: BODY, fontSize: 17, color: COL.ink });
+      });
+    }
   },
 
   recap(s, d) {

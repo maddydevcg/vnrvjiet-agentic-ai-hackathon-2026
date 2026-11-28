@@ -9,141 +9,813 @@
   "coverNotes": "Recap Day 2 briefly. Today has two halves: understanding why models decide what they decide (XAI), and models that learn to compress and generate data (autoencoders, VAEs, GANs), ending with multimodal AI.",
   "closingNotes": "Recap: SHAP and LIME, AE for anomalies, VAE/GAN for generation, adversarial risks, multimodal models. Tomorrow we start Agentic AI. Make sure the Groq API key works tonight.",
   "slides": [
-    { "type": "agenda", "title": "Today's plan",
+    {
+      "type": "agenda",
+      "title": "Today's plan",
       "items": [
-        { "h": "Explainable AI", "t": "Why it matters; SHAP and LIME" },
-        { "h": "Autoencoders", "t": "Representation learning and anomaly detection" },
-        { "h": "VAEs & latent spaces", "t": "Compress and generate" },
-        { "h": "GANs", "t": "Generator vs discriminator" },
-        { "h": "Adversarial ML", "t": "Attacks and defences" },
-        { "h": "Multimodal AI & trends", "t": "Text + image + audio" },
-        { "h": "Lab 3", "t": "SHAP, anomaly detector, multimodal app" }
+        {
+          "h": "Explainable AI",
+          "t": "Why it matters; SHAP and LIME"
+        },
+        {
+          "h": "Autoencoders",
+          "t": "Representation learning and anomaly detection"
+        },
+        {
+          "h": "VAEs & latent spaces",
+          "t": "Compress and generate"
+        },
+        {
+          "h": "GANs",
+          "t": "Generator vs discriminator"
+        },
+        {
+          "h": "Adversarial ML",
+          "t": "Attacks and defences"
+        },
+        {
+          "h": "Multimodal AI & trends",
+          "t": "Text + image + audio"
+        },
+        {
+          "h": "Lab 3",
+          "t": "SHAP, anomaly detector, multimodal app"
+        }
       ],
-      "notes": "Reuse the Day 1 churn model for XAI. That continuity matters to students." },
-
-    { "type": "section", "kicker": "PART 1", "title": "Explainable AI (XAI)", "subtitle": "'The model said so' is not an answer",
-      "notes": "Start with a story: a loan rejected, and the customer asks why." },
-
-    { "type": "cards", "title": "Why explainability matters",
+      "notes": "Reuse the Day 1 churn model for XAI. That continuity matters to students."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 1",
+      "title": "Explainable AI (XAI)",
+      "subtitle": "'The model said so' is not an answer",
+      "notes": "Start with a story: a loan rejected, and the customer asks why."
+    },
+    {
+      "type": "cards",
+      "title": "Why explainability matters",
       "cards": [
-        { "h": "Trust", "t": "Doctors, bankers and managers won't act on a black box" },
-        { "h": "Debugging", "t": "Find leaks and spurious features, e.g. the model learned the hospital's watermark" },
-        { "h": "Fairness", "t": "Detect decisions driven by gender, caste, pin code" },
-        { "h": "Regulation", "t": "Credit, insurance and hiring increasingly require explanations" }
+        {
+          "h": "Trust",
+          "t": "Doctors, bankers and managers won't act on a black box"
+        },
+        {
+          "h": "Debugging",
+          "t": "Find leaks and spurious features, e.g. the model learned the hospital's watermark"
+        },
+        {
+          "h": "Fairness",
+          "t": "Detect decisions driven by gender, caste, pin code"
+        },
+        {
+          "h": "Regulation",
+          "t": "Credit, insurance and hiring increasingly require explanations"
+        }
       ],
-      "notes": "Famous example: a pneumonia model that learned asthma patients were low-risk, because they were sent straight to the ICU." },
-
-    { "type": "table", "title": "SHAP vs LIME",
-      "headers": ["", "SHAP", "LIME"],
-      "colW": [2.6, 4.76, 4.77],
+      "notes": "Famous example: a pneumonia model that learned asthma patients were low-risk, because they were sent straight to the ICU."
+    },
+    {
+      "type": "table",
+      "title": "SHAP vs LIME",
+      "headers": [
+        "",
+        "SHAP",
+        "LIME"
+      ],
+      "colW": [
+        2.6,
+        4.76,
+        4.77
+      ],
       "rows": [
-        ["Idea", "Shapley values: each feature's fair share of the prediction", "Perturb the input and fit a simple local surrogate model"],
-        ["Scope", "Local (one prediction) and global (whole model)", "Local only"],
-        ["Consistency", "Stable and theoretically grounded", "Can vary between runs"],
-        ["Speed", "Fast for trees (TreeExplainer)", "Moderate; model-agnostic"],
-        ["Key plots", "Beeswarm, bar, waterfall", "Feature weight bar chart"]
+        [
+          "Idea",
+          "Shapley values: each feature's fair share of the prediction",
+          "Perturb the input and fit a simple local surrogate model"
+        ],
+        [
+          "Scope",
+          "Local (one prediction) and global (whole model)",
+          "Local only"
+        ],
+        [
+          "Consistency",
+          "Stable and theoretically grounded",
+          "Can vary between runs"
+        ],
+        [
+          "Speed",
+          "Fast for trees (TreeExplainer)",
+          "Moderate; model-agnostic"
+        ],
+        [
+          "Key plots",
+          "Beeswarm, bar, waterfall",
+          "Feature weight bar chart"
+        ]
       ],
-      "notes": "Shapley values come from cooperative game theory: how to fairly split a prize among players. Here the players are the features." },
-
-    { "type": "flow", "title": "Reading a SHAP explanation",
+      "notes": "Shapley values come from cooperative game theory: how to fairly split a prize among players. Here the players are the features."
+    },
+    {
+      "type": "explain",
+      "title": "Shapley values: the fair-share idea",
+      "text": [
+        "Imagine three friends ordering a shared cab. How much should each pay? Shapley's answer: average each person's extra cost over every possible order in which they could have joined.",
+        "SHAP applies this to features: a feature's SHAP value is its average marginal contribution to the prediction, over all orders in which features could be 'added' to the model.",
+        "This is the only attribution method that satisfies a set of fairness properties together: contributions add up exactly, identical features get identical credit, and irrelevant features get zero."
+      ],
+      "side": {
+        "h": "Properties",
+        "items": [
+          "Local accuracy: base + Σ SHAP = prediction",
+          "Consistency: more impact never means less credit",
+          "Missingness: absent features get 0",
+          "Exact and fast for trees (TreeSHAP)"
+        ]
+      },
+      "notes": "Lloyd Shapley won the 2012 Nobel Prize in Economics partly for this work."
+    },
+    {
+      "type": "example",
+      "title": "Worked example: Shapley values with two features",
+      "setup": "Model output with features present: f(∅) = 0.20, f(A) = 0.50, f(B) = 0.40, f(A,B) = 0.90",
       "steps": [
-        { "h": "Base value", "t": "The model's average prediction across all data" },
-        { "h": "Feature pushes", "t": "Each feature pushes up (towards churn) or down" },
-        { "h": "Sum", "t": "Base + all pushes = this customer's prediction" },
-        { "h": "Global view", "t": "Beeswarm: every customer, every feature, at once" }
+        "Order A → B: A adds 0.50 − 0.20 = 0.30; B adds 0.90 − 0.50 = 0.40",
+        "Order B → A: B adds 0.40 − 0.20 = 0.20; A adds 0.90 − 0.40 = 0.50",
+        "φ(A) = average(0.30, 0.50) = 0.40",
+        "φ(B) = average(0.40, 0.20) = 0.30",
+        "Check: 0.20 + 0.40 + 0.30 = 0.90 ✓"
+      ],
+      "result": "A gets 0.40, B gets 0.30, and they sum exactly to the prediction",
+      "insight": "With n features there are n! orders. TreeSHAP computes the exact answer in polynomial time for tree models.",
+      "notes": "'Feature absent' is simulated by averaging over background data. That choice affects the values, which is a subtle but important point."
+    },
+    {
+      "type": "example",
+      "title": "Reading a churn waterfall plot",
+      "setup": "Base value (average predicted churn) = 0.27. Customer #412, explained with TreeSHAP",
+      "steps": [
+        "Contract = month-to-month → +0.18",
+        "Tenure = 2 months → +0.12",
+        "Internet = fibre optic → +0.08",
+        "TechSupport = No → +0.05",
+        "MonthlyCharges = 49 (below average) → −0.03"
+      ],
+      "result": "0.27 + 0.40 = 0.67 predicted churn probability",
+      "insight": "For the manager: 'High risk mainly because they're new and on a monthly contract. Offer a 1-year plan with free tech support.'",
+      "notes": "Illustrative numbers in the style of the lab output. The final sentence is the business value of XAI: an explanation becomes an action."
+    },
+    {
+      "type": "flow",
+      "title": "LIME, step by step",
+      "steps": [
+        {
+          "h": "Pick",
+          "t": "One prediction to explain"
+        },
+        {
+          "h": "Perturb",
+          "t": "Create ~5,000 variations by tweaking feature values"
+        },
+        {
+          "h": "Predict",
+          "t": "Ask the black-box model about every variation"
+        },
+        {
+          "h": "Weight",
+          "t": "Variations closer to the original count more"
+        },
+        {
+          "h": "Fit",
+          "t": "A simple weighted linear model; its weights are the explanation"
+        }
+      ],
+      "note": "For text, LIME removes words; for images, it hides super-pixels. Same idea, different perturbations.",
+      "notes": "Set random_state for reproducibility. Run LIME twice and compare to show the instability."
+    },
+    {
+      "type": "table",
+      "title": "More XAI tools for your toolbox",
+      "headers": [
+        "Method",
+        "Answers",
+        "Scope",
+        "Notes"
+      ],
+      "colW": [
+        2.8,
+        4.0,
+        1.7,
+        3.63
+      ],
+      "rows": [
+        [
+          "Permutation importance",
+          "How much does the score drop if I shuffle this feature?",
+          "Global",
+          "Model-agnostic, simple"
+        ],
+        [
+          "Partial dependence (PDP)",
+          "How does the prediction change as one feature varies?",
+          "Global",
+          "Hides heterogeneity"
+        ],
+        [
+          "ICE curves",
+          "Same as PDP, one line per instance",
+          "Local",
+          "Reveals interactions"
+        ],
+        [
+          "Counterfactuals",
+          "What minimal change flips the decision?",
+          "Local",
+          "Actionable for users"
+        ],
+        [
+          "Grad-CAM",
+          "Which image regions drove the CNN's decision?",
+          "Local",
+          "Vision models"
+        ]
+      ],
+      "notes": "Counterfactuals are the most user-friendly: 'Your loan would be approved if income were ₹5,000 higher'."
+    },
+    {
+      "type": "cards",
+      "title": "XAI pitfalls",
+      "cards": [
+        {
+          "h": "Correlation ≠ causation",
+          "t": "SHAP explains the model, not the world. Changing a feature may not change the real outcome"
+        },
+        {
+          "h": "Correlated features",
+          "t": "Credit gets split between features that carry the same information (tenure and TotalCharges)"
+        },
+        {
+          "h": "Background data",
+          "t": "The 'average' customer used as reference changes the SHAP values"
+        },
+        {
+          "h": "Explanations can mislead",
+          "t": "A plausible explanation can hide a biased model. Audit fairness separately"
+        }
+      ],
+      "notes": "Ask students to find the tenure/TotalCharges correlation in their own beeswarm plot."
+    },
+    {
+      "type": "flow",
+      "title": "Reading a SHAP explanation",
+      "steps": [
+        {
+          "h": "Base value",
+          "t": "The model's average prediction across all data"
+        },
+        {
+          "h": "Feature pushes",
+          "t": "Each feature pushes up (towards churn) or down"
+        },
+        {
+          "h": "Sum",
+          "t": "Base + all pushes = this customer's prediction"
+        },
+        {
+          "h": "Global view",
+          "t": "Beeswarm: every customer, every feature, at once"
+        }
       ],
       "note": "'Flagged mainly because: month-to-month contract, 2-month tenure, fibre internet, no tech support.'",
-      "notes": "Show the waterfall plot from the lab. Have students explain it out loud as if to a manager." },
-
-    { "type": "section", "kicker": "PART 2", "title": "Autoencoders & VAEs", "subtitle": "Learning compressed representations",
-      "notes": "From explaining models to models that learn representations." },
-
-    { "type": "flow", "title": "How an autoencoder works",
+      "notes": "Show the waterfall plot from the lab. Have students explain it out loud as if to a manager."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 2",
+      "title": "Autoencoders & VAEs",
+      "subtitle": "Learning compressed representations",
+      "notes": "From explaining models to models that learn representations."
+    },
+    {
+      "type": "flow",
+      "title": "How an autoencoder works",
       "steps": [
-        { "h": "Input", "t": "e.g. 29 transaction features" },
-        { "h": "Encoder", "t": "Compresses to a small latent code (8 numbers)" },
-        { "h": "Decoder", "t": "Reconstructs the input from the code" },
-        { "h": "Loss", "t": "Reconstruction error: how different is output from input?" }
+        {
+          "h": "Input",
+          "t": "e.g. 29 transaction features"
+        },
+        {
+          "h": "Encoder",
+          "t": "Compresses to a small latent code (8 numbers)"
+        },
+        {
+          "h": "Decoder",
+          "t": "Reconstructs the input from the code"
+        },
+        {
+          "h": "Loss",
+          "t": "Reconstruction error: how different is output from input?"
+        }
       ],
       "note": "Train only on normal data. Anything unusual reconstructs poorly, so high error = anomaly.",
-      "notes": "Applications: fraud, machine faults, network intrusion, defect detection, denoising images." },
-
-    { "type": "points", "title": "Anomaly detection with autoencoders",
-      "items": ["Credit card data: 284,807 transactions, only 492 frauds (0.17%)", "Labels are rare and fraud patterns keep changing", "Train the AE on normal transactions only", "Score each transaction by reconstruction error", "Pick a threshold, e.g. the 99th percentile of normal errors"],
-      "callout": { "big": "ROC-AUC ≈ 0.95", "small": "…without the model ever seeing a fraud label. That's the power of representation learning." },
-      "notes": "Discuss the precision vs recall trade-off when choosing the threshold, the same idea as Day 1." },
-
-    { "type": "cards", "title": "Variational autoencoders (VAEs)",
-      "cards": [
-        { "h": "Probabilistic code", "t": "The encoder outputs a mean and variance, a distribution, not a point" },
-        { "h": "Two-part loss", "t": "Reconstruction + KL divergence, which keeps the latent space smooth" },
-        { "h": "Generation", "t": "Sample a random point in latent space, decode it, and get new data" },
-        { "h": "Latent arithmetic", "t": "Interpolate between two faces or digits smoothly" }
+      "notes": "Applications: fraud, machine faults, network intrusion, defect detection, denoising images."
+    },
+    {
+      "type": "formula",
+      "title": "Autoencoder: architecture and loss",
+      "formula": "z = encoder(x)        x̂ = decoder(z)        L = (1/n) Σ ‖x − x̂‖²",
+      "formulaSize": 24,
+      "where": [
+        [
+          "x",
+          "Input, e.g. 29 transaction features"
+        ],
+        [
+          "z",
+          "Latent code, e.g. 8 numbers (the bottleneck)"
+        ],
+        [
+          "x̂",
+          "Reconstruction of the input"
+        ],
+        [
+          "L",
+          "Mean squared reconstruction error"
+        ]
       ],
-      "notes": "The reparameterisation trick lets gradients flow through random sampling. Mention it only briefly." },
-
-    { "type": "section", "kicker": "PART 3", "title": "Generative Adversarial Networks", "subtitle": "Two networks, one game",
-      "notes": "GANs produced the first photorealistic fake faces." },
-
-    { "type": "flow", "title": "The GAN game",
+      "example": {
+        "h": "Lab 3 network",
+        "t": "29 → 16 → 8 → 16 → 29\n\nTrained with input = target = normal transactions only.\n\nThe bottleneck forces it to keep only the most important structure."
+      },
+      "notes": "If the bottleneck were as wide as the input, the network could learn the identity function and detect nothing."
+    },
+    {
+      "type": "points",
+      "title": "Anomaly detection with autoencoders",
+      "items": [
+        "Credit card data: 284,807 transactions, only 492 frauds (0.17%)",
+        "Labels are rare and fraud patterns keep changing",
+        "Train the AE on normal transactions only",
+        "Score each transaction by reconstruction error",
+        "Pick a threshold, e.g. the 99th percentile of normal errors"
+      ],
+      "callout": {
+        "big": "ROC-AUC ≈ 0.95",
+        "small": "…without the model ever seeing a fraud label. That's the power of representation learning."
+      },
+      "notes": "Discuss the precision vs recall trade-off when choosing the threshold, the same idea as Day 1."
+    },
+    {
+      "type": "table",
+      "title": "Choosing the anomaly threshold",
+      "headers": [
+        "Threshold (percentile of normal errors)",
+        "Frauds caught (recall)",
+        "Alerts that are fraud (precision)",
+        "Use when"
+      ],
+      "colW": [
+        3.6,
+        2.6,
+        2.9,
+        3.03
+      ],
+      "rows": [
+        [
+          "95th",
+          "High (~0.9)",
+          "Very low (~0.03)",
+          "Missing fraud is catastrophic; humans review alerts"
+        ],
+        [
+          "99th",
+          "Medium (~0.85)",
+          "Low (~0.13)",
+          "Balanced starting point"
+        ],
+        [
+          "99.5th",
+          "Lower (~0.8)",
+          "Higher (~0.2)",
+          "Alert-review capacity is limited"
+        ]
+      ],
+      "note": "Illustrative values. Run the lab to get your own. The trade-off is always the same: fewer alerts means more missed fraud.",
+      "notes": "In practice the AE score feeds a review queue, often combined with a supervised model once labels accumulate."
+    },
+    {
+      "type": "cards",
+      "title": "Variational autoencoders (VAEs)",
+      "cards": [
+        {
+          "h": "Probabilistic code",
+          "t": "The encoder outputs a mean and variance, a distribution, not a point"
+        },
+        {
+          "h": "Two-part loss",
+          "t": "Reconstruction + KL divergence, which keeps the latent space smooth"
+        },
+        {
+          "h": "Generation",
+          "t": "Sample a random point in latent space, decode it, and get new data"
+        },
+        {
+          "h": "Latent arithmetic",
+          "t": "Interpolate between two faces or digits smoothly"
+        }
+      ],
+      "notes": "The reparameterisation trick lets gradients flow through random sampling. Mention it only briefly."
+    },
+    {
+      "type": "formula",
+      "title": "VAE: the loss and the reparameterisation trick",
+      "formula": "L = ‖x − x̂‖² + β · KL( N(μ, σ²) ‖ N(0, 1) )        z = μ + σ · ε,  ε ~ N(0, 1)",
+      "formulaSize": 21,
+      "where": [
+        [
+          "μ, σ",
+          "Mean and std output by the encoder for each input"
+        ],
+        [
+          "KL term",
+          "Pulls each code distribution towards a standard normal"
+        ],
+        [
+          "β",
+          "Weight of the KL term (β-VAE: larger β = more disentangled)"
+        ],
+        [
+          "ε",
+          "Random noise; moving randomness here makes sampling differentiable"
+        ]
+      ],
+      "example": {
+        "h": "Why the KL term?",
+        "t": "Without it, codes scatter into isolated islands, and decoding a random point gives garbage.\n\nWith it, the latent space is smooth: every point decodes to something plausible."
+      },
+      "notes": "Generation: sample z ~ N(0, 1) → decoder → new image. Interpolation: decode points on the line between two codes."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 3",
+      "title": "Generative Adversarial Networks",
+      "subtitle": "Two networks, one game",
+      "notes": "GANs produced the first photorealistic fake faces."
+    },
+    {
+      "type": "flow",
+      "title": "The GAN game",
       "steps": [
-        { "h": "Generator", "t": "Turns random noise into a fake image" },
-        { "h": "Discriminator", "t": "Judges each image: real or fake?" },
-        { "h": "Feedback", "t": "The generator learns from the discriminator's mistakes" },
-        { "h": "Equilibrium", "t": "Fakes become indistinguishable from real data" }
+        {
+          "h": "Generator",
+          "t": "Turns random noise into a fake image"
+        },
+        {
+          "h": "Discriminator",
+          "t": "Judges each image: real or fake?"
+        },
+        {
+          "h": "Feedback",
+          "t": "The generator learns from the discriminator's mistakes"
+        },
+        {
+          "h": "Equilibrium",
+          "t": "Fakes become indistinguishable from real data"
+        }
       ],
       "note": "Analogy: a counterfeiter and a police officer, both getting better every round.",
-      "notes": "Problems: mode collapse (the generator makes one kind of output), unstable training. Diffusion models now dominate image generation." },
-
-    { "type": "table", "title": "Generative model family",
-      "headers": ["Model", "Learns", "Strength", "Weakness"],
-      "colW": [2.4, 3.4, 3.2, 3.13],
+      "notes": "Problems: mode collapse (the generator makes one kind of output), unstable training. Diffusion models now dominate image generation."
+    },
+    {
+      "type": "formula",
+      "title": "The GAN objective",
+      "formula": "min_G  max_D   E[ log D(x) ] + E[ log(1 − D(G(z))) ]",
+      "where": [
+        [
+          "D(x)",
+          "Discriminator's probability that x is real"
+        ],
+        [
+          "G(z)",
+          "Generator's fake sample from noise z"
+        ],
+        [
+          "max_D",
+          "D wants D(real) → 1 and D(fake) → 0"
+        ],
+        [
+          "min_G",
+          "G wants D(G(z)) → 1, i.e. to fool D"
+        ]
+      ],
+      "example": {
+        "h": "In practice",
+        "t": "Alternate:\n1. One step updating D on real + fake batches\n2. One step updating G through D's judgement\n\nG often maximises log D(G(z)) instead (stronger early gradients)."
+      },
+      "notes": "At the theoretical optimum, D outputs 0.5 everywhere and G's distribution equals the data distribution."
+    },
+    {
+      "type": "twocol",
+      "title": "GAN training problems and fixes",
+      "left": {
+        "h": "Problems",
+        "items": [
+          "Mode collapse: G produces only a few kinds of samples",
+          "Non-convergence: losses oscillate forever",
+          "Vanishing gradients when D becomes too strong",
+          "No single loss value tells you quality"
+        ]
+      },
+      "right": {
+        "h": "Fixes & practices",
+        "items": [
+          "DCGAN architecture guidelines (batch norm, LeakyReLU)",
+          "Wasserstein GAN (WGAN-GP) loss",
+          "Label smoothing, balanced D/G updates",
+          "Evaluate with FID score + visual inspection"
+        ]
+      },
+      "verdict": "These difficulties are why diffusion models replaced GANs for most image generation.",
+      "notes": "StyleGAN still produces state-of-the-art faces; GANs remain popular for super-resolution and fast generation."
+    },
+    {
+      "type": "flow",
+      "title": "Diffusion models: today's image generators",
+      "steps": [
+        {
+          "h": "Forward",
+          "t": "Add a little Gaussian noise to an image, step by step, until it is pure noise"
+        },
+        {
+          "h": "Learn",
+          "t": "Train a network to predict the noise added at each step"
+        },
+        {
+          "h": "Reverse",
+          "t": "Start from pure noise and remove predicted noise step by step"
+        },
+        {
+          "h": "Condition",
+          "t": "Guide each step with a text embedding (e.g. from CLIP)"
+        }
+      ],
+      "note": "Stable Diffusion runs this in a compressed latent space (from a VAE), which makes it fast enough for consumer GPUs.",
+      "notes": "This connects VAEs, CLIP and denoising into one system, a nice synthesis of Day 3."
+    },
+    {
+      "type": "table",
+      "title": "Generative model family",
+      "headers": [
+        "Model",
+        "Learns",
+        "Strength",
+        "Weakness"
+      ],
+      "colW": [
+        2.4,
+        3.4,
+        3.2,
+        3.13
+      ],
       "rows": [
-        ["Autoencoder", "Compressed code", "Anomaly detection, denoising", "Not a true generator"],
-        ["VAE", "Latent distribution", "Smooth latent space", "Blurry samples"],
-        ["GAN", "Generator vs discriminator", "Sharp, realistic images", "Unstable training"],
-        ["Diffusion", "Reverse a noising process", "State-of-the-art images", "Slow sampling"],
-        ["LLM", "Next-token prediction", "Text, code, reasoning", "Hallucination"]
+        [
+          "Autoencoder",
+          "Compressed code",
+          "Anomaly detection, denoising",
+          "Not a true generator"
+        ],
+        [
+          "VAE",
+          "Latent distribution",
+          "Smooth latent space",
+          "Blurry samples"
+        ],
+        [
+          "GAN",
+          "Generator vs discriminator",
+          "Sharp, realistic images",
+          "Unstable training"
+        ],
+        [
+          "Diffusion",
+          "Reverse a noising process",
+          "State-of-the-art images",
+          "Slow sampling"
+        ],
+        [
+          "LLM",
+          "Next-token prediction",
+          "Text, code, reasoning",
+          "Hallucination"
+        ]
       ],
-      "notes": "This table connects Day 2 and Day 3: all of these are generative models." },
-
-    { "type": "section", "kicker": "PART 4", "title": "Adversarial ML", "subtitle": "When inputs are designed to fool the model",
-      "notes": "Security matters once models are deployed." },
-
-    { "type": "cards", "title": "Attacks and defences",
+      "notes": "This table connects Day 2 and Day 3: all of these are generative models."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 4",
+      "title": "Adversarial ML",
+      "subtitle": "When inputs are designed to fool the model",
+      "notes": "Security matters once models are deployed."
+    },
+    {
+      "type": "cards",
+      "title": "Attacks and defences",
       "cards": [
-        { "h": "Evasion (FGSM)", "t": ["x' = x + ε · sign(∇loss)", "Invisible noise flips the prediction", "e.g. a stop sign read as speed limit"] },
-        { "h": "Poisoning", "t": ["Corrupt the training data", "Plant backdoor triggers"] },
-        { "h": "LLM attacks", "t": ["Prompt injection, jailbreaks", "Data exfiltration through tools"] },
-        { "h": "Defences", "t": ["Adversarial training", "Input validation, monitoring", "Least-privilege tools for agents"] }
+        {
+          "h": "Evasion (FGSM)",
+          "t": [
+            "x' = x + ε · sign(∇loss)",
+            "Invisible noise flips the prediction",
+            "e.g. a stop sign read as speed limit"
+          ]
+        },
+        {
+          "h": "Poisoning",
+          "t": [
+            "Corrupt the training data",
+            "Plant backdoor triggers"
+          ]
+        },
+        {
+          "h": "LLM attacks",
+          "t": [
+            "Prompt injection, jailbreaks",
+            "Data exfiltration through tools"
+          ]
+        },
+        {
+          "h": "Defences",
+          "t": [
+            "Adversarial training",
+            "Input validation, monitoring",
+            "Least-privilege tools for agents"
+          ]
+        }
       ],
-      "notes": "Link to Day 4–5: agents with tools make prompt injection a real security risk." },
-
-    { "type": "section", "kicker": "PART 5", "title": "Multimodal AI", "subtitle": "Models that see, hear and read",
-      "notes": "The most visible trend in AI products today." },
-
-    { "type": "cards", "title": "Multimodal models you'll use today",
+      "notes": "Link to Day 4–5: agents with tools make prompt injection a real security risk."
+    },
+    {
+      "type": "formula",
+      "title": "FGSM: crafting an adversarial example",
+      "formula": "x_adv = x + ε · sign( ∇ₓ L(f(x), y) )",
+      "where": [
+        [
+          "x",
+          "Original input (e.g. image pixels)"
+        ],
+        [
+          "∇ₓ L",
+          "Gradient of the loss with respect to the input"
+        ],
+        [
+          "sign(·)",
+          "Keep only the direction (+1 / −1) per pixel"
+        ],
+        [
+          "ε",
+          "Perturbation size, e.g. 0.01–0.1 of the pixel range"
+        ]
+      ],
+      "example": {
+        "h": "Effect",
+        "t": "ε = 0.007 on a panda image: invisible to humans, and the classifier says 'gibbon' with 99% confidence.\n\nTry ε = 0, 0.05, 0.1, 0.2 on MNIST in the stretch lab and watch accuracy collapse."
+      },
+      "notes": "Training uses the gradient w.r.t. weights to reduce loss; FGSM uses the gradient w.r.t. the input to increase it."
+    },
+    {
+      "type": "section",
+      "kicker": "PART 5",
+      "title": "Multimodal AI",
+      "subtitle": "Models that see, hear and read",
+      "notes": "The most visible trend in AI products today."
+    },
+    {
+      "type": "cards",
+      "title": "Multimodal models you'll use today",
       "cards": [
-        { "h": "CLIP", "t": "Images and text share one embedding space, which enables zero-shot classification and image search" },
-        { "h": "BLIP", "t": "Image captioning: image → descriptive sentence" },
-        { "h": "Whisper", "t": "Speech → text in 90+ languages, including Hindi and Telugu" },
-        { "h": "Vision-language LLMs", "t": "Ask questions about a photo, chart or document" }
+        {
+          "h": "CLIP",
+          "t": "Images and text share one embedding space, which enables zero-shot classification and image search"
+        },
+        {
+          "h": "BLIP",
+          "t": "Image captioning: image → descriptive sentence"
+        },
+        {
+          "h": "Whisper",
+          "t": "Speech → text in 90+ languages, including Hindi and Telugu"
+        },
+        {
+          "h": "Vision-language LLMs",
+          "t": "Ask questions about a photo, chart or document"
+        }
       ],
-      "notes": "Hackathon idea seeds: scan a lab report photo, voice-note to summary, diagram to explanation." },
-
-    { "type": "keyidea", "title": "Research trends to watch",
+      "notes": "Hackathon idea seeds: scan a lab report photo, voice-note to summary, diagram to explanation."
+    },
+    {
+      "type": "flow",
+      "title": "How CLIP is trained",
+      "steps": [
+        {
+          "h": "Batch",
+          "t": "N image–caption pairs from the internet (400M total)"
+        },
+        {
+          "h": "Encode",
+          "t": "Image encoder (ViT) and text encoder produce N + N embeddings"
+        },
+        {
+          "h": "Compare",
+          "t": "N × N cosine-similarity matrix"
+        },
+        {
+          "h": "Contrast",
+          "t": "Push the N matching pairs together, push the N² − N others apart"
+        }
+      ],
+      "note": "Result: 'a photo of a dog' and dog photos land in the same region of one shared space.",
+      "notes": "This contrastive idea also powers modern sentence-embedding models used for RAG."
+    },
+    {
+      "type": "example",
+      "title": "Zero-shot classification with CLIP",
+      "setup": "Image: laptop with code. Labels turned into prompts: 'a photo of {label}'",
+      "steps": [
+        "Embed the image → vector v",
+        "Embed each label prompt → t₁ (laptop with code), t₂ (food), t₃ (cricket match)",
+        "Cosine similarities: 0.31, 0.12, 0.10",
+        "Scale by CLIP's temperature (×100) and softmax",
+        "→ ≈ 1.00, 0.00, 0.00"
+      ],
+      "result": "Predicted: 'a laptop with code', with no task-specific training",
+      "insight": "Prompt wording matters: 'a photo of a …' beats a bare label. This is prompt engineering for vision.",
+      "notes": "Similarities are illustrative. Raw CLIP similarities look small (0.2–0.35); the scaling makes the softmax decisive."
+    },
+    {
+      "type": "question",
+      "title": "Check your understanding",
+      "q": "Why do we train the fraud autoencoder only on normal transactions?",
+      "options": [
+        "Fraud data is too large",
+        "So fraud reconstructs poorly and gets a high error",
+        "Autoencoders can't read labels",
+        "To balance the classes"
+      ],
+      "notes": "Answer: B. The AE learns what 'normal' looks like. Anything that doesn't fit that pattern has high reconstruction error, which becomes the anomaly score."
+    },
+    {
+      "type": "question",
+      "title": "Check your understanding",
+      "q": "SHAP says 'TotalCharges' is important, but 'tenure' gets less credit than expected. What's a likely reason?",
+      "options": [
+        "SHAP is broken for trees",
+        "The two features are correlated and share credit",
+        "Tenure is categorical",
+        "The model is underfitting"
+      ],
+      "notes": "Answer: B. TotalCharges ≈ tenure × MonthlyCharges, so they carry overlapping information and SHAP splits credit between them. Explanations describe the model, not the causal world."
+    },
+    {
+      "type": "keyidea",
+      "title": "Research trends to watch",
       "big": "Smaller, multimodal, explainable, agentic: AI is moving from models you query to systems that act.",
-      "chips": ["Diffusion & video", "Small language models", "Interpretability", "AI safety & evals", "Agents"],
-      "notes": "Encourage M.Tech students to pick thesis topics here. XAI for LLMs and evaluation of agents are wide open areas." },
-
-    { "type": "lab", "title": "Lab 3: Explainability, anomalies & multimodal",
-      "steps": ["Rebuild the Day 1 churn model", "Explain it globally (beeswarm) and locally (waterfall)", "Compare with LIME for the same customer", "Train an autoencoder on normal card transactions", "Detect fraud by reconstruction error, then pick a threshold", "Build an image describer with CLIP + BLIP (+ Whisper)"],
+      "chips": [
+        "Diffusion & video",
+        "Small language models",
+        "Interpretability",
+        "AI safety & evals",
+        "Agents"
+      ],
+      "notes": "Encourage M.Tech students to pick thesis topics here. XAI for LLMs and evaluation of agents are wide open areas."
+    },
+    {
+      "type": "lab",
+      "title": "Lab 3: Explainability, anomalies & multimodal",
+      "steps": [
+        "Rebuild the Day 1 churn model",
+        "Explain it globally (beeswarm) and locally (waterfall)",
+        "Compare with LIME for the same customer",
+        "Train an autoencoder on normal card transactions",
+        "Detect fraud by reconstruction error, then pick a threshold",
+        "Build an image describer with CLIP + BLIP (+ Whisper)"
+      ],
       "outcome": "Practical exposure to advanced models, model explainability and multimodal AI.",
       "notebook": "notebooks/day3_xai_autoencoder_multimodal.ipynb",
-      "notes": "Credit card CSV is ~150 MB. Have a shared Drive copy in case campus bandwidth is slow." },
-
-    { "type": "recap", "title": "Key takeaways",
-      "items": ["Explainability builds trust and catches bugs", "SHAP: consistent, local + global; LIME: local surrogate", "Autoencoders detect anomalies via reconstruction error", "VAEs and GANs generate new data", "Adversarial inputs and prompt injection are real risks", "Multimodal models connect text, images and audio"],
-      "notes": "Point to the Day 3 quiz. Remind: tomorrow needs the Groq key." }
+      "notes": "Credit card CSV is ~150 MB. Have a shared Drive copy in case campus bandwidth is slow."
+    },
+    {
+      "type": "recap",
+      "title": "Key takeaways",
+      "items": [
+        "Explainability builds trust and catches bugs",
+        "SHAP: consistent, local + global; LIME: local surrogate",
+        "Autoencoders detect anomalies via reconstruction error",
+        "VAEs and GANs generate new data",
+        "Adversarial inputs and prompt injection are real risks",
+        "Multimodal models connect text, images and audio"
+      ],
+      "notes": "Point to the Day 3 quiz. Remind: tomorrow needs the Groq key."
+    }
   ]
 }
