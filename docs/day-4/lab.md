@@ -7,6 +7,7 @@ release: "2026-12-03T09:00:00+05:30"
 
 **Theme:** Agentic AI with LangChain & LangGraph
 **Goal:** Build an AI Research Assistant that:
+
 1. Answers questions from **your own documents** with page citations (RAG)
 2. Decides on its own whether to search your documents, search the web, or answer directly (an agent with **tool calling** and **conditional routing**)
 3. Pauses so a **human can approve** answers before they're finalised (human-in-the-loop)
@@ -343,6 +344,7 @@ print(final["answer"])
 ✅ **Checkpoint:** The graph **stops** at `human_review`, keeps its state, and continues only after you resume it.
 
 Now try one question per route:
+
 - `"What is the ReAct prompting format?"` → papers
 - `"What are the top AI news stories this week?"` → web
 - `"What is the capital of Telangana?"` → general

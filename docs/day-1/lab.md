@@ -49,6 +49,7 @@ df["Churn"].value_counts(normalize=True)
 ```
 
 **Questions to answer in a markdown cell:**
+
 - What percentage of customers churn? (about 26.5%) Why does this imbalance matter for accuracy?
 - Which columns are numeric and which are categorical?
 - `TotalCharges` is shown as `object` instead of a number. Why?

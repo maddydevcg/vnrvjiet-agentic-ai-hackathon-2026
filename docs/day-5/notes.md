@@ -32,6 +32,7 @@ A **single agent** is one LLM with a set of tools and a control loop (Day 4). A 
 
 ### 2.1 Roles and specialisation
 Each agent is defined by:
+
 - **Role:** who it is ("Senior AI Researcher").
 - **Goal:** what it's trying to achieve.
 - **Backstory / system message:** persona, expertise and working style ("meticulous, always cites sources").
@@ -50,6 +51,7 @@ Each agent is defined by:
 
 ### 2.4 Planning, execution and evaluation
 A robust multi-agent workflow usually contains:
+
 1. **Planning:** decompose the goal into tasks.
 2. **Execution:** specialists complete the tasks with tools.
 3. **Evaluation:** a reviewer or critic checks the result against criteria and requests revisions, up to a limit.
@@ -92,6 +94,43 @@ CrewAI uses LiteLLM under the hood, so model strings carry a provider prefix, e.
 
 This crew reuses the Day 4 RAG retriever **as a tool**, showing how agent capabilities compose.
 
+#### Tasks, context and output in code
+
+```python
+analysis = Task(
+    description=("Analyse the research on {topic}. Identify 3 trends, "
+                 "compare main tools in a table, suggest 3 student projects."),
+    expected_output="Sections: Key Trends, Comparison Table, Project Ideas.",
+    agent=analyst,
+    context=[research])                 # receives the researcher's output
+
+review = Task(
+    description="Verify citations, fix structure.",
+    expected_output="Final markdown report with References and Reviewer notes.",
+    agent=reviewer,
+    context=[research, analysis],       # sees raw research AND analysis to fact-check
+    output_file="report.md")
+```
+
+Inspect `result.tasks_output` for each agent's contribution and `result.token_usage` for cost.
+
+#### Your Day 4 RAG as a CrewAI tool
+
+```python
+@tool("Research Paper Search")
+def paper_search(query: str) -> str:
+    """Search foundational AI research papers (Transformer, RAG, ReAct) for relevant passages."""
+    docs = retriever.invoke(query)
+    return "\n\n".join(f"[{d.metadata['source']} p.{d.metadata['page']+1}] {d.page_content}" for d in docs)
+
+researcher = Agent(..., tools=[web_search, paper_search])
+```
+
+Capabilities stack across the week: the Day 4 retriever is reused unchanged, and its citations flow through the researcher into the final report.
+
+#### Hierarchical process
+With `Process.hierarchical, manager_llm=llm`, a manager **plans** from the goal and available agents, **delegates** sub-tasks, **reviews** each result (it may ask for rework), and **integrates** the final answer. This is more flexible than sequential for open-ended goals, but it uses more calls and is less predictable.
+
 ### 3.5 Writing good tasks
 - Make `expected_output` specific: format, length, sections, citation style.
 - Give each agent only the tools its role needs.
@@ -111,6 +150,46 @@ This crew reuses the Day 4 RAG retriever **as a tool**, showing how agent capabi
     - `Swarm`: agents hand off control explicitly.
 - **Termination conditions:** `TextMentionTermination("APPROVE")`, `MaxMessageTermination(n)`, timeouts. Combine them with `|` (or) and `&` (and).
 - **Model clients:** e.g. `OpenAIChatCompletionClient`, which works with any OpenAI-compatible endpoint (such as Groq) via `base_url` and a `model_info` description.
+
+#### An AutoGen team on Groq
+
+```python
+client = OpenAIChatCompletionClient(
+    model="llama-3.3-70b-versatile",
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.environ["GROQ_API_KEY"],
+    model_info={"vision": False, "function_calling": True, "json_output": False,
+                "family": "unknown", "structured_output": False})
+
+writer = AssistantAgent("writer", model_client=client, system_message="Write concise posts...")
+critic = AssistantAgent("critic", model_client=client, system_message="...reply APPROVE when done")
+
+team = RoundRobinGroupChat([writer, critic],
+    termination_condition=TextMentionTermination("APPROVE") | MaxMessageTermination(8))
+await Console(team.run_stream(task="..."))
+```
+
+`model_info` tells AutoGen what a non-OpenAI model can do. `|` combines termination conditions with OR (`&` means AND).
+
+**Termination and safety nets:**
+
+| Condition | Purpose |
+|---|---|
+| `TextMentionTermination("APPROVE")` | Success: stop when the critic approves |
+| `MaxMessageTermination(8)` | Safety: hard stop even if they never agree |
+| Timeout / token budget | Cost control |
+| `UserProxyAgent` / external cancellation | Human oversight |
+
+Always pair a **success** condition with a **safety** condition.
+
+**Team types:**
+
+| Team | Who speaks next | Good for |
+|---|---|---|
+| RoundRobinGroupChat | Fixed rotation | Writer–critic, review loops |
+| SelectorGroupChat | An LLM picks the next speaker | Mixed-expertise, dynamic work |
+| Swarm | Explicit hand-off to a named agent | Support flows: triage → billing → tech |
+| MagenticOne | An orchestrator plans and tracks progress | Complex web/file/code tasks |
 
 ### 4.2 The writer–critic pattern
 1. Writer drafts.
@@ -135,6 +214,7 @@ Microsoft has since introduced the **Microsoft Agent Framework** as the successo
 | Best for | Production workflows with branching, loops, approvals | Fast role-based pipelines (research, content) | Debate/critique loops, code-writing and execution |
 
 **How to choose:**
+
 - Need precise control, auditing and approvals? **LangGraph.**
 - Need a role-based pipeline running in an hour? **CrewAI.**
 - Need agents iterating through dialogue (critique, debate, coding)? **AutoGen.**
@@ -151,6 +231,22 @@ Microsoft has since introduced the **Microsoft Agent Framework** as the successo
 | Healthcare | Intake, summariser, guideline checker | Clinician signs off |
 | Education | Tutor, quiz generator, grader | Teacher reviews grades |
 
+## 6a. Cost and failure modes
+
+!!! example "Worked example: estimating the cost of one crew run"
+    Planning estimate (not a measurement): 3 agents × ~4 LLM calls each = **12 calls**; × ~3,000 tokens per call ≈ **36,000 tokens per run**. A single agent needs ~4 calls ≈ 12,000 tokens, so the crew uses **about 3× as much**. Thirty test runs during a hackathon add up to over 1M tokens.
+
+    On free tiers, **rate limits bite before cost does**. Use the 8B model for light roles, set `max_rpm`, and cache results while developing. Compare with your own `result.token_usage`.
+
+| Failure mode | What it looks like | Fix |
+|---|---|---|
+| Infinite loops | Agents keep revising or delegating | Iteration caps, termination conditions |
+| Error propagation | A wrong fact from the researcher reaches the final report | Reviewer with citation checks |
+| Role drift | The analyst starts researching; the reviewer rewrites everything | Sharper role, goal, expected_output |
+| Context bloat | Everything passed to everyone | Pass only the needed context |
+| Tool misuse | Wrong tool or bad arguments | Clear docstrings, validation |
+| Injection via tools | A web page instructs the agent | Treat tool output as untrusted data |
+
 ## 7. Evaluating and operating multi-agent systems
 
 - **Task success:** did the final output meet the acceptance criteria?
@@ -165,12 +261,40 @@ Microsoft has since introduced the **Microsoft Agent Framework** as the successo
 **Vibe coding** means building software by describing what you want in natural language and iterating with AI coding tools (Claude, Gemini, Cursor, Replit, Bolt.new, Lovable), with GitHub for version control.
 
 **Effective workflow:**
+
 1. Write a short **PRD** (problem, users, MVP features, screens, data).
 2. Generate a first version with an AI app builder.
 3. **Iterate one change at a time** and test after each change.
 4. Paste exact error messages back to the assistant; roll back when it goes in circles.
 5. Keep secrets server-side: **never** put API keys in frontend code.
 6. Understand what you ship. You must be able to explain your code in the hackathon Q&A.
+
+### 8.1 Map your hackathon work to the rubric
+
+| Criterion | Weight | What earns full marks |
+|---|---|---|
+| Problem & approach | 20 % | Named user, real pain point, architecture diagram |
+| Technical implementation | 30 % | Working RAG / agents / models from this week, plus a small evaluation |
+| Innovation | 20 % | One clever twist: multimodal input, explainability, Indian-language support |
+| Demo & applicability | 20 % | Live demo first, backup video, one failure handled well |
+| Team & presentation | 10 % | Everyone speaks, crisp 5 minutes, solid Q&A |
+
+## Practice problems
+
+??? question "1. Writer and critic revise forever and exhaust your rate limit. Best fix?"
+    Add `MaxMessageTermination` alongside the APPROVE keyword. Removing the critic loses the quality gain; a bigger model doesn't guarantee agreement.
+
+??? question "2. Branching, a retry loop and mandatory approval before sending email: which framework?"
+    LangGraph: explicit conditional edges, cycles, a checkpointer and `interrupt()`.
+
+??? question "3. A 4-agent crew averages 5 calls per agent at 2,500 tokens per call. Tokens per run?"
+    4 × 5 × 2,500 = **50,000 tokens**.
+
+??? question "4. Rewrite the weak expected_output 'A report' into a checkable one."
+    For example: "Markdown report with sections Summary (5 lines), Trends (3), Comparison table (3 tools × 4 criteria), References (each claim cited with a URL)."
+
+??? question "5. Your reviewer agent keeps rewriting the analyst's whole report. Which failure mode is this, and how do you fix it?"
+    Role drift. Narrow the reviewer's goal ("verify citations and fix structure only"), make expected_output specific, and ask it to list changes in 'Reviewer notes'.
 
 ## 9. Interview & viva questions
 

@@ -59,6 +59,7 @@ Good vibe coding is **one change per prompt**. Examples:
 - ✅ "Use a navy (#0B1F4B) and yellow (#FFC629) colour theme with rounded cards."
 
 Rules of thumb:
+
 1. **Test after every change.** Click through the app yourself.
 2. When something breaks, paste the **exact error message** back to the AI.
 3. When the AI goes in circles, **roll back** to the last working version (all of these tools keep a history), then rephrase your request.
@@ -89,6 +90,7 @@ never hard-code it in the frontend.
 ## Step 7: Reflect (5 min)
 
 Add to your README:
+
 - Live URL and screenshot
 - Your PRD and the 3 most useful prompts you wrote
 - One thing the AI got wrong and how you fixed it

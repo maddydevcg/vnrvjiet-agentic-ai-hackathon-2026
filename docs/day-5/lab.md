@@ -219,6 +219,7 @@ print(result.token_usage)
 ### Step 9: Experiment
 
 Run the crew again with your own topic, and try **one** of these changes, noting the effect in your README:
+
 - Swap the analyst's `llm` to `fast_llm`. Is the quality noticeably different?
 - Set `allow_delegation=True` on the reviewer so it can send work back to the researcher.
 - Change to `process=Process.hierarchical, manager_llm=llm`. A manager agent now decides who does what.

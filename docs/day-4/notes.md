@@ -28,6 +28,16 @@ A plain LLM **responds**: one prompt in, one answer out, based only on what it l
 3. **Memory / state:** what has happened so far, such as the conversation history, intermediate results and long-term memory.
 4. **Control loop:** reason → act → observe → repeat, with a stopping condition.
 
+#### Workflows vs agents
+
+| | Workflow (predefined paths) | Agent (model-directed) |
+|---|---|---|
+| Who decides the steps | Your code | The LLM, at run time |
+| Predictability | High; easy to test | Lower; needs guardrails |
+| Cost | Lower | Higher (more calls) |
+| Example | retrieve → generate → format | "Research this topic and write a brief" |
+| Use when | You can draw the steps in advance | You can't |
+
 ### 1.3 Agentic design patterns
 - **Tool use:** call external functions for facts and actions.
 - **Planning:** break a goal into sub-tasks.
@@ -72,6 +82,33 @@ rag = {"context": retriever | format_docs, "question": RunnablePassthrough()} | 
 ### 2.2 Structured output
 `llm.with_structured_output(PydanticModel)` makes the model return a validated Python object instead of free text. It uses the provider's tool-calling or JSON mode under the hood. This is essential whenever downstream code depends on the output (routing decisions, extracted fields, quiz questions).
 
+#### Structured output with Pydantic
+
+```python
+from pydantic import BaseModel, Field
+from typing import Literal
+
+class Route(BaseModel):
+    destination: Literal["papers", "web", "general"]
+    reason: str = Field(description="one-line justification")
+
+router = llm.with_structured_output(Route)
+r = router.invoke("Route: What is multi-head attention?")
+r.destination   # 'papers'
+```
+
+`Literal` restricts the allowed values, and `Field` descriptions act as mini-prompts. Validation errors surface immediately instead of deep inside your app. Small models fail at structured output more often, so use the 70B model for routing.
+
+#### Runnables: one interface for everything
+Prompts, models, parsers, retrievers and whole chains share the same methods: `invoke()` (one input), `batch()` (many inputs in parallel) and `stream()` (token by token). Useful helpers:
+
+| Helper | Purpose |
+|---|---|
+| `RunnablePassthrough()` | Forward the input unchanged |
+| `RunnableLambda(fn)` | Wrap any Python function |
+| dict / `RunnableParallel` | Run branches together |
+| `.with_retry()`, `.with_fallbacks([...])` | Robustness, e.g. fall back to the 8B model when the 70B is rate-limited |
+
 ## 3. Retrieval-Augmented Generation (RAG)
 
 ### 3.1 Why RAG?
@@ -85,11 +122,38 @@ Compared with fine-tuning, RAG is cheaper, instantly updatable (just re-index do
 3. **Embed:** convert each chunk to a vector with an embedding model (e.g. `all-MiniLM-L6-v2`, 384 dimensions).
 4. **Store:** save the vectors and metadata in a vector database.
 
+**Chunking strategies:**
+
+| Strategy | How it splits | Pros | Cons |
+|---|---|---|---|
+| Fixed size | Every N characters / tokens | Simple | Cuts mid-sentence |
+| Recursive | Paragraphs → sentences → words until under size | Respects structure; good default | Size still arbitrary |
+| By structure | Headings, sections, pages, Markdown/HTML | Semantically coherent | Needs clean documents |
+| Semantic | Split where embedding similarity drops | Topic-coherent chunks | Slower, more tuning |
+
+Document **parsing** quality (tables, multi-column PDFs, scanned pages) is often the real bottleneck. Inspect what the loader extracted before tuning anything else.
+
 ### 3.3 The query pipeline (online, every question)
 1. **Embed the question** with the *same* embedding model.
 2. **Retrieve** the top-*k* most similar chunks.
 3. **Augment** the prompt by inserting the chunks as context.
 4. **Generate:** the LLM answers using only the context, with citations, and says "not found" when the answer isn't there.
+
+#### The RAG chain, line by line
+
+```python
+retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
+
+def format_docs(docs):
+    return "\n\n".join(
+        f"[{d.metadata['source']} p.{d.metadata['page']+1}]\n{d.page_content}" for d in docs)
+
+rag_chain = (
+    {"context": retriever | format_docs, "question": RunnablePassthrough()}
+    | rag_prompt | llm | StrOutputParser())
+```
+
+**Data flow:** the question string goes to the retriever, which returns 4 Documents. These are formatted into a context string with citations, inserted into the prompt alongside the question, sent to the LLM, and parsed back into a string. The dictionary runs retrieval and passes the question through **in parallel**.
 
 ### 3.4 Tuning RAG
 
@@ -103,8 +167,22 @@ Compared with fine-tuning, RAG is cheaper, instantly updatable (just re-index do
 | Re-ranking | A cross-encoder re-orders retrieved chunks by true relevance |
 | Metadata filters | Restrict search by source, date, department |
 
+#### RAG failure modes and fixes
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Answer exists but bot says "not found" | Retrieval missed the chunk | Better chunking, hybrid search, larger k, query rewriting |
+| Answer mixes in invented facts | Weak grounding | Stricter prompt, require citations, lower temperature |
+| Answer from the wrong document | Similar text in many docs | Metadata filters, re-ranking |
+| Misses info split across pages | Chunk boundaries | More overlap, parent-document retrieval |
+| Slow and expensive | Too many / too long chunks | Smaller k, shorter chunks, caching |
+
+!!! tip "Debug RAG in two halves"
+    First **print the retrieved chunks**: is the answer in them? If not, fix retrieval. Only then look at the prompt and the LLM. Removing the "answer only from context" rule just invites hallucination.
+
 ### 3.5 Evaluating RAG
 Evaluate **retrieval** and **generation** separately:
+
 - **Retrieval:** hit-rate@k (is the right passage in the top *k*?), MRR.
 - **Generation:** *faithfulness* (is the answer supported by the context?), *answer relevance*, and correctness.
 - Build a small test set of question → expected answer/page pairs and re-run it after every change.
@@ -128,6 +206,17 @@ A **vector database** stores millions of vectors and answers **nearest-neighbour
 | pgvector | PostgreSQL extension | Teams already on Postgres |
 | Pinecone, Weaviate, Qdrant, Milvus | Managed / dedicated vector DBs | Production scale, filtering, multi-tenancy |
 
+#### Vector index types
+
+| Index | How it searches | Speed | Accuracy | Use |
+|---|---|---|---|---|
+| Flat | Compare the query with every vector | Slow at scale | Exact | < ~100k vectors, labs |
+| IVF | Cluster vectors; search only nearby clusters | Fast | High | Millions |
+| HNSW | Navigate a layered proximity graph | Very fast | Very high | Default in most vector DBs |
+| PQ | Compress vectors into short codes | Fast, low memory | Lower | Billions |
+
+Approximate nearest-neighbour (ANN) search trades a tiny accuracy loss for huge speed-ups.
+
 ## 5. Tool calling & the ReAct pattern
 
 ### 5.1 How tool calling works
@@ -145,6 +234,32 @@ The **ReAct** pattern (Yao et al., 2022) interleaves reasoning and actions:
 > Thought: I need the paper's dataset → Action: search_papers("Transformer translation dataset") → Observation: "WMT 2014 English-German…" → Thought: I have enough → Final Answer.
 
 Interleaving reasoning with real observations reduces hallucination and lets the agent recover from failed actions.
+
+#### Defining and binding tools
+
+```python
+@tool
+def search_papers(query: str) -> str:
+    """Search the local AI research papers (Transformer, RAG, ReAct) for relevant passages."""
+    return format_docs(retriever.invoke(query))
+
+llm_tools = llm.bind_tools([search_papers, web_search, calculator])
+msg = llm_tools.invoke("What is 4096*12/8?")
+msg.tool_calls   # [{'name': 'calculator', 'args': {'expression': '4096*12/8'}}]
+```
+
+The **docstring is the tool's prompt**: a vague description causes wrong tool choices. Type hints become the argument schema.
+
+!!! example "Worked example: an annotated ReAct trace"
+    *Question:* How many encoder layers did the original Transformer use, and how does that compare with BERT-base?
+
+    1. **Thought:** I need the Transformer paper → **Action:** `search_papers("number of encoder layers")`
+    2. **Observation:** "[attention.pdf p.3] The encoder is composed of a stack of N = 6 identical layers"
+    3. **Thought:** now BERT-base → **Action:** `web_search("BERT-base number of layers")`
+    4. **Observation:** "BERT-base: 12 layers, 768 hidden, 12 heads…"
+    5. **Thought:** I have both → **Final answer:** 6 vs 12 layers, with citations
+
+    Each observation grounds the next thought. Without tools, the model would answer from memory.
 
 ### 5.3 Risks and guardrails
 - **Infinite loops:** set a maximum number of iterations.
@@ -165,10 +280,54 @@ Interleaving reasoning with real observations reduces hallucination and lets the
 - **START / END:** special entry and exit nodes.
 - **Cycles:** graphs can loop (e.g. generate → critique → generate), which plain chains cannot.
 
+#### The Lab 4 graph in code
+
+```python
+class State(TypedDict):
+    question: str
+    route: str
+    context: str
+    answer: str
+
+def router(state: State):
+    return {"route": router_llm.invoke(f"Route: {state['question']}").destination}
+
+def retrieve(state: State):
+    return {"context": search_papers.invoke(state["question"])}
+
+def human_review(state: State):
+    decision = interrupt({"draft": state["answer"]})
+    return {} if decision == "yes" else {"answer": decision}
+```
+
+```mermaid
+flowchart LR
+  S([START]) --> R[router]
+  R -- papers --> RT[retrieve]
+  R -- web --> W[web_search]
+  R -- general --> G[generate]
+  RT --> G
+  W --> G
+  G --> H[human_review]
+  H --> E([END])
+```
+
+Each node is small and returns only the keys it changes. The complexity lives in the visible, testable wiring.
+
 ### 6.2 Persistence and human-in-the-loop
 - A **checkpointer** (e.g. `MemorySaver` in memory, or SQLite/Postgres in production) saves the state after each step, keyed by a `thread_id`.
 - This enables **conversation memory**, **resuming** after failures, and **time travel** (inspecting or replaying past states).
 - **`interrupt()`** inside a node pauses execution and surfaces a value (e.g. a draft answer) to a human. The run resumes with `Command(resume=<human input>)`, continuing from the saved state.
+
+#### Short-term vs long-term memory
+
+| | Short-term (thread) | Long-term (cross-thread) |
+|---|---|---|
+| What | State of one conversation | User preferences, learned facts |
+| Where | Checkpointer, keyed by `thread_id` | Database / vector store |
+| Example | "And what about the decoder?" works | "Remember I prefer short answers" |
+
+Checkpointers: `MemorySaver` (labs), `SqliteSaver` (single machine), `PostgresSaver` (production), all using the same graph code. Give every user or session its own `thread_id`.
 
 ### 6.3 Prebuilt agents
 `create_react_agent(llm, tools)` builds a standard tool-calling ReAct loop as a graph in one line. It's useful as a starting point, and you can customise it later.
@@ -181,6 +340,23 @@ Interleaving reasoning with real observations reduces hallucination and lets the
 | RAG chain | Answers must come from documents | High |
 | ReAct agent | Open-ended tasks with variable tool use | Lower |
 | LangGraph workflow | Routing, loops, approvals, long-running state | High, with flexibility |
+
+## Practice problems
+
+??? question "1. Your RAG bot says 'not found' but the answer is on page 12. What do you check first?"
+    Print the retrieved chunks for that question. If page 12 isn't in the top-k, fix chunking, k, the embedding model or use hybrid search. Don't remove the grounding rule.
+
+??? question "2. When an LLM 'calls a tool', who executes it?"
+    Your application code or the agent framework. The LLM only outputs the name and arguments, which is where validation and approval guardrails live.
+
+??? question "3. Sketch a corrective-RAG graph."
+    retrieve → grade (LLM: relevant? yes/no) → [yes] generate / [no] rewrite query → web search → generate. The grading step is a conditional edge.
+
+??? question "4. A 200-page PDF gives ~600 chunks at size 1,000. What happens to the chunk count if you halve chunk size with the same 15 % overlap?"
+    Roughly doubles, to about 1,200 chunks: more precise retrieval, but each chunk carries less context. Re-measure hit rate @k.
+
+??? question "5. Workflow or agent: 'Summarise each uploaded invoice into JSON'?"
+    A workflow. The steps are known in advance (load → extract → validate), so an agent adds cost and unpredictability for no benefit.
 
 ## 7. Interview & viva questions
 
