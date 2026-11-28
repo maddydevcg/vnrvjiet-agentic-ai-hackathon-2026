@@ -106,10 +106,14 @@ Check the [FAQ & Troubleshooting](resources/faq.md) page, ask a mentor, or post 
 {{ community }}
 </div>
 
-<div class="card" markdown>
-### :material-account-group: Program team
-1 Lead Trainer · 2 Industry Mentors · Hackathon Jury & Support Team, from **Codegnan**.
-:material-email: labs@codegnan.com · :material-phone: +91 81212 89993
+<div class="card trainer-card" markdown>
+![Madhu Parvathaneni](assets/images/trainer-madhu.jpg){ .trainer-avatar }
+
+### Your trainer: Madhu Parvathaneni
+CTO @ Codegnan IT Solutions · 240,000+ students trained since 2010.
+[Meet your trainer →](trainer.md) · [:fontawesome-brands-github: maddydevcg](https://github.com/maddydevcg){ target=_blank }
+
+Plus 2 industry mentors and the hackathon jury. :material-email: labs@codegnan.com · :material-phone: +91 81212 89993
 </div>
 
 </div>

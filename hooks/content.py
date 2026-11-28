@@ -40,7 +40,7 @@ def on_page_markdown(markdown, page, config, files):
     def community(_m):
         url = (extra.get("community_link") or "").strip()
         if url:
-            return f"[:material-chat: Join the class group]({url}){{ .md-button target=_blank }}"
+            return f"[:fontawesome-brands-whatsapp: Join the class WhatsApp group]({url}){{ .md-button .md-button--primary target=_blank }}"
         return '<span class="md-button form-pending">Class group link: shared in class</span>'
 
     markdown = COLAB.sub(colab, markdown)

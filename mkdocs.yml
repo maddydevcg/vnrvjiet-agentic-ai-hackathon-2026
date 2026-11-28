@@ -67,7 +67,7 @@ extra:
   # Google Apps Script web-app URL that stores student progress (see apps-script/README.md).
   # Leave empty to keep progress only in each student's browser.
   progress_sync_url: "https://script.google.com/macros/s/AKfycbzRcevagCE6FExJuaQHvjD9bwSHAhnKDwO7CrUwtjW40mRlqupFJVjFQj_bae8itNY/exec"
-  community_link: ""           # WhatsApp / Discord invite link, e.g. https://chat.whatsapp.com/xxxx
+  community_link: "https://chat.whatsapp.com/IKbQx67onB5KnJklOFbqnz"           # WhatsApp / Discord invite link, e.g. https://chat.whatsapp.com/xxxx
   forms:
     team_registration: ""      # Google Form URL (see FORMS.md)
     project_submission: ""     # Google Form URL
@@ -120,6 +120,7 @@ nav:
   - Home: index.md
   - Get Ready:
       - Schedule: schedule.md
+      - Meet your trainer: trainer.md
       - Setup (Lab 0): setup.md
   - Days:
       - Day 1 · ML & DL Foundations:
