@@ -1,0 +1,147 @@
+site_name: Agentic AI Bootcamp · VNR VJIET
+site_description: Learning microsite for the Advanced AI, Generative AI & Agentic AI Bootcamp by Codegnan at VNR VJIET (30 Nov – 5 Dec 2026)
+site_author: Codegnan
+site_url: https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackthon-2026/
+repo_url: https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026
+repo_name: Bootcamp repo
+edit_uri: edit/main/docs/
+copyright: © 2026 Codegnan × VNR VJIET · labs@codegnan.com · +91 81212 89993
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/images/codegnan-logo.png
+  favicon: assets/images/favicon.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+    - toc.follow
+
+hooks:
+  - hooks/release.py
+  - hooks/content.py
+
+extra_css:
+  - assets/css/extra.css
+
+extra_javascript:
+  - assets/js/config.js
+  - assets/js/home.js
+  - assets/js/progress.js
+  - assets/js/quiz.js
+  - assets/js/quizzes.js
+  - assets/js/live.js
+
+extra:
+  # ── Edit these values; everything on the site picks them up ──────────────
+  announcement: "📅 Day 1 starts <b>Mon 30 Nov, 9:30 AM</b>. Finish the <a href='https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackthon-2026/setup/'>Setup checklist</a> before you arrive."
+  community_link: ""           # WhatsApp / Discord invite link, e.g. https://chat.whatsapp.com/xxxx
+  forms:
+    team_registration: ""      # Google Form URL (see FORMS.md)
+    project_submission: ""     # Google Form URL
+    daily_feedback: ""         # Google Form URL
+    doubts: ""                 # Google Form URL
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackthon-2026
+    - icon: fontawesome/solid/envelope
+      link: mailto:labs@codegnan.com
+  generator: false
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - md_in_html
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.snippets:
+      auto_append:
+        - includes/abbreviations.md
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Get Ready:
+      - Schedule: schedule.md
+      - Setup (Lab 0): setup.md
+  - Days:
+      - Day 1 · ML & DL Foundations:
+          - day-1/index.md
+          - Lab 1 · Churn Model: day-1/lab.md
+      - Day 2 · NLP, Transformers & GenAI:
+          - day-2/index.md
+          - Lab 2 · NLP Analyzer & Chatbot: day-2/lab.md
+      - Day 3 · Advanced GenAI & XAI:
+          - day-3/index.md
+          - Lab 3 · XAI, Autoencoders, Multimodal: day-3/lab.md
+      - Day 4 · LangChain & LangGraph:
+          - day-4/index.md
+          - Lab 4 · RAG Research Assistant: day-4/lab.md
+      - Day 5 · CrewAI & AutoGen:
+          - day-5/index.md
+          - Lab 5 · Multi-Agent Crew: day-5/lab.md
+          - Bonus · Vibe Coding: day-5/vibe-coding.md
+  - Hackathon:
+      - hackathon/index.md
+      - Problem Statements: hackathon/problem-statements.md
+      - Rubric & Deliverables: hackathon/rubric.md
+      - Templates & Starter Kit: hackathon/templates.md
+      - Register & Submit: hackathon/submit.md
+      - Live Timer: hackathon/live.md
+  - Resources:
+      - resources/index.md
+      - Cheat Sheets: resources/cheatsheets.md
+      - Glossary: resources/glossary.md
+      - FAQ & Troubleshooting: resources/faq.md

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block announce %}
+  {% if config.extra.announcement %}
+    <div class="bootcamp-announce">{{ config.extra.announcement }}</div>
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  <meta name="theme-color" content="#0B1F4B">
+{% endblock %}
