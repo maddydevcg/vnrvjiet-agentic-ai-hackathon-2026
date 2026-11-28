@@ -46,10 +46,14 @@ def _when(value):
 
 
 def on_config(config):
+    # Allow CI / local tests to point the site at a different progress endpoint
+    if os.environ.get("PROGRESS_SYNC_URL"):
+        config.extra["progress_sync_url"] = os.environ["PROGRESS_SYNC_URL"]
     # Admin preview build (see .github/workflows/deploy.yml): everything unlocked,
     # a warning banner, and noindex so search engines skip it.
     if os.environ.get("ADMIN_PREVIEW") == "1":
         config.extra["admin_preview"] = True
+        config.extra["progress_sync_url"] = ""   # trainers browsing the admin copy shouldn't create student rows
         config.extra["announcement"] = (
             "🔐 <b>ADMIN PREVIEW</b>: all days, slides and problem statements are unlocked here. "
             "Do not share this link with students."

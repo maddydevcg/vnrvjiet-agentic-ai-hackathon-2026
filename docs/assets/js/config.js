@@ -57,7 +57,13 @@ window.BC = {
     else document.addEventListener("DOMContentLoaded", fn);
   },
   /* "day-1/lab" style key for the current page */
-  slug(path) { return (path || location.pathname).split("/").filter(Boolean).slice(-2).join("/"); },
+  slug(path) {
+    if (path) return path.split("/").filter(Boolean).slice(-2).join("/");
+    const root = new URL(this.root()).pathname;
+    let p = location.pathname;
+    if (p.startsWith(root)) p = p.slice(root.length);
+    return p.split("/").filter(Boolean).join("/") || "home";
+  },
   /* absolute site root, derived from the logo link in the header */
   root() {
     const a = document.querySelector("a.md-logo");

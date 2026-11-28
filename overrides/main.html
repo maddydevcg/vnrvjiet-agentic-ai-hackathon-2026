@@ -8,5 +8,6 @@
 
 {% block extrahead %}
   <meta name="theme-color" content="#0B1F4B">
+  <script>window.VNR_SYNC_URL = {{ (config.extra.progress_sync_url or "") | tojson }};</script>
   {% if config.extra.admin_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
 {% endblock %}

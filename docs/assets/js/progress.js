@@ -14,6 +14,9 @@
     const bar = document.createElement("div");
     bar.className = "lab-progress";
     bar.innerHTML = `<span class="txt"></span><div class="bar"><span></span></div><button type="button">Reset</button>`;
+    if (window.VNRSync && window.VNRSync.enabled()) bar.appendChild(window.VNRSync.chip());
+    const slug = window.BC.slug();
+    const sync = () => { if (window.VNRSync) window.VNRSync.progress(slug, state); };
     const h1 = article.querySelector("h1");
     (h1 ? h1.nextSibling : article.firstChild).before(bar);
 
@@ -39,6 +42,7 @@
         if (cb.checked) state.done.push(h.id);
         h.classList.toggle("step-done", cb.checked);
         update();
+        sync();
       });
       h.prepend(cb);
     });
@@ -47,6 +51,7 @@
       state.done = [];
       heads.forEach(h => { h.querySelector(".step-check").checked = false; h.classList.remove("step-done"); });
       update();
+      sync();
     });
     update();
   });

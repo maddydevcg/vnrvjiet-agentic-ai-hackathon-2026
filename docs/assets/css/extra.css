@@ -143,3 +143,22 @@ h3.step-done { color: #16a34a; }
 .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: .9rem; padding: 1rem 1.1rem; }
 .card h3, .card h4 { margin-top: 0 !important; }
 .md-typeset table:not([class]) { font-size: .72rem; }
+
+/* ── Progress sync (roll-number dialog + chip) ───────────────────── */
+.vnr-dialog { border: 0; border-radius: 1rem; padding: 0; max-width: min(28rem, calc(100vw - 2rem)); box-shadow: 0 20px 60px rgba(0,0,0,.35); background: var(--card-bg); color: var(--md-typeset-color); }
+.vnr-dialog::backdrop { background: rgba(11,31,75,.55); }
+.vnr-dialog form { padding: 1.4rem 1.5rem; }
+.vnr-dialog h3 { margin: 0 0 .4rem; color: var(--navy); font-size: 1.1rem; }
+[data-md-color-scheme="slate"] .vnr-dialog h3 { color: var(--yellow); }
+.vnr-dialog p { font-size: .8rem; margin: 0 0 .8rem; }
+.vnr-dialog label { display: block; font-size: .75rem; font-weight: 700; margin: .6rem 0; }
+.vnr-dialog input { display: block; width: 100%; box-sizing: border-box; margin-top: .25rem; padding: .55rem .7rem; font-size: .85rem; border: 1px solid var(--card-border); border-radius: .5rem; background: var(--md-default-bg-color); color: inherit; }
+.vnr-dialog .vnr-dialog-note { color: var(--muted); font-size: .68rem; }
+.vnr-dialog-actions { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
+.vnr-dialog-actions .md-button { margin: 0; font-size: .75rem; }
+.vnr-chip { font-size: .68rem; color: var(--muted); white-space: nowrap; }
+.vnr-chip button { background: none; border: 0; color: var(--md-typeset-a-color); cursor: pointer; font-size: .68rem; padding: 0; text-decoration: underline; }
+.lab-progress { flex-wrap: wrap; }
+.vnr-dialog-actions button { font: inherit; font-size: .78rem; font-weight: 700; padding: .5rem 1.1rem; border-radius: .5rem; cursor: pointer; border: 1px solid var(--card-border); background: transparent; color: inherit; }
+.vnr-dialog-actions button[type="submit"] { background: var(--yellow); border-color: var(--yellow); color: var(--navy); }
+.vnr-dialog-actions button:hover { filter: brightness(1.05); }

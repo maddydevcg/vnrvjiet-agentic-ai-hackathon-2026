@@ -15,12 +15,14 @@ Learning microsite for the **Codegnan × VNR VJIET** bootcamp:
 | `hooks/` | MkDocs hooks: timed page release, checkpoint boxes, Colab badges, form buttons |
 | `docs/assets/js/` | Countdown, today card, lab progress tracker, quizzes, live hackathon timer |
 | `FORMS.md` | Google Forms to create, and where to paste their links |
+| `apps-script/` | Google Sheet + Apps Script that stores every student's lab progress and quiz scores (setup guide inside) |
 
 ## Organiser quick edits
 
 | Task | Where |
 |---|---|
 | Daily announcement banner | `mkdocs.yml` → `extra.announcement` |
+| Student progress Google Sheet | `mkdocs.yml` → `extra.progress_sync_url` (see `apps-script/README.md`) |
 | Google Form links / class group link | `mkdocs.yml` → `extra.forms`, `extra.community_link` (see `FORMS.md`) |
 | Dates, hackathon agenda (used by the countdown and timer) | `docs/assets/js/config.js` |
 | Daily timetable | `docs/schedule.md` |
