@@ -59,6 +59,7 @@ extra_javascript:
   - assets/js/quiz.js
   - assets/js/quizzes.js
   - assets/js/live.js
+  - assets/js/hackathon.js
   - assets/js/sync.js
 
 extra:
