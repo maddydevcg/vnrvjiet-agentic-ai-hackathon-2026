@@ -241,3 +241,48 @@ function setup() {
   Logger.log("Progress sheet ready: " + ss.getUrl());
   Logger.log("Script ID: " + ScriptApp.getScriptId() + "  (compare with ?diag=1 on the web-app URL)");
 }
+
+/* ── Maintenance: run these from the Apps Script editor (no redeploy needed) ── */
+
+var SITE_STEPS_URL = "https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026/assets/steps.json";
+
+/** Deletes every row whose roll number starts with ZZTEST (test data). */
+function deleteTestRows() {
+  var removed = 0;
+  [[SHEETS.students, 1], [SHEETS.progress, 2], [SHEETS.quizzes, 2]].forEach(function (pair) {
+    var sh = sheet_(pair[0]), col = pair[1], last = sh.getLastRow();
+    if (last < 2) return;
+    var vals = sh.getRange(2, col, last - 1, 1).getValues();
+    for (var i = vals.length - 1; i >= 0; i--) {             // bottom-up so row numbers stay valid
+      if (/^ZZTEST/i.test(String(vals[i][0]))) { sh.deleteRow(i + 2); removed++; }
+    }
+  });
+  Logger.log("Deleted " + removed + " test row(s).");
+}
+
+/** Builds the "Steps" tab: every lab step with live counts of students who completed it. */
+function buildStepReport() {
+  var steps = JSON.parse(UrlFetchApp.fetch(SITE_STEPS_URL).getContentText());
+  var ss = ss_();
+  var sh = ss.getSheetByName("Steps") || ss.insertSheet("Steps", 1);
+  sh.clear();
+  var header = ["Day", "Page", "#", "Step", "Step ID", "Students completed", "% of students who started this lab", ""];
+  var rows = [header], r = 2;
+  PAGES.forEach(function (page) {
+    (steps[page] || []).forEach(function (st, i) {
+      rows.push([dayLabel_(page), page, i + 1, st.title, st.id,
+        '=COUNTIFS(Progress!$E:$E, $B' + r + ', Progress!$I:$I, "*""" & $E' + r + ' & """*")',
+        '=IFERROR(F' + r + ' / COUNTIF(Progress!$E:$E, $B' + r + '), 0)',
+        '=SPARKLINE(G' + r + ', {"charttype","bar";"max",1;"color1","#1E4FD8"})']);
+      r++;
+    });
+  });
+  sh.getRange(1, 1, rows.length, header.length).setValues(rows);
+  sh.getRange(1, 1, 1, header.length).setFontWeight("bold").setBackground("#EEF3FB");
+  sh.getRange(2, 7, Math.max(rows.length - 1, 1), 1).setNumberFormat("0%");
+  sh.setFrozenRows(1);
+  sh.hideColumns(5);
+  sh.setColumnWidth(4, 380);
+  sh.setColumnWidth(8, 160);
+  Logger.log("Steps tab ready: " + (rows.length - 1) + " steps across " + Object.keys(steps).length + " pages.");
+}

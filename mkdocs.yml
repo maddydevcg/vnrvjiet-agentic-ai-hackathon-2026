@@ -45,6 +45,7 @@ theme:
     - toc.follow
 
 hooks:
+  - hooks/steps.py
   - hooks/release.py
   - hooks/content.py
 

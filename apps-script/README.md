@@ -28,6 +28,15 @@ Saves every student's **lab-step progress** and **quiz scores** from the microsi
 ### Created the script at script.google.com instead (standalone)?
 That works too. Paste `Code.gs`, run **`setup`** once, and it creates a sheet named **VNR VJIET Bootcamp Progress** in your Drive and links to it automatically. The sheet's URL is printed under **Execution log**. Then deploy as in step 4.
 
+## Maintenance functions (run from the editor; no redeploy needed)
+
+| Function | What it does |
+|---|---|
+| `buildStepReport` | Creates the **Steps** tab: every step of every lab with *Students completed*, *% of students who started this lab*, and a bar. Counts update live. Re-run it only if lab steps change. |
+| `deleteTestRows` | Deletes all rows whose roll number starts with `ZZTEST` from Students, Progress and Quizzes. |
+
+To run one: paste the latest `Code.gs`, **Save**, choose the function in the dropdown next to **▶ Run**, and click Run. Pasting new code does **not** change the live web app until you deploy a new version, and these functions don't need that.
+
 ## What students see
 
 - On their first lab or quiz page, a dialog asks for **roll number** (5–15 letters/digits) and **full name**. It's remembered in their browser.
@@ -40,6 +49,7 @@ That works too. Paste `Code.gs`, run **`setup`** once, and it creates a sheet na
 
 | Tab | One row per | Columns |
 |---|---|---|
+| **Steps** | Lab step | Students who completed each step, % of those who started the lab, bar chart |
 | **Summary** | Lab / quiz | Students started, completed (100%), average % done; quiz attempts, average best score, perfect scores |
 | **Students** | Student | Roll, name, first seen, last seen |
 | **Progress** | Student × lab page | Roll, name, day, page, steps done, total, percent, step IDs, updated |
