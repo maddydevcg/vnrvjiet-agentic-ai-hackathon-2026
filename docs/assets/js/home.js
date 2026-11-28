@@ -64,6 +64,18 @@
       const n = +card.dataset.day;
       const day = B.days.find(x => x.n === n);
       card.classList.toggle("is-today", day && day.date === BC.istDate(now));
+      const badge = card.querySelector(".lock-badge");
+      if (badge && day) {
+        const opens = BC.at(day.date, day.n === 6 ? B.hackathon.agenda[0].start : "09:00");
+        const isToday = day.date === BC.istDate(now);
+        if (now < opens) {
+          badge.className = "lock-badge locked";
+          badge.textContent = "🔒 Opens " + (isToday ? "today " : opens.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }) + " ") + "9 AM";
+        } else {
+          badge.className = "lock-badge " + (isToday ? "today" : "open");
+          badge.textContent = isToday ? "● Today" : "✓ Open";
+        }
+      }
       const bar = card.querySelector(".mini-progress span"), txt = card.querySelector(".progress-text");
       if (!bar || !day || !day.lab) return;
       const p = BC.store.get("vnr-progress:" + BC.slug(day.lab), null);
