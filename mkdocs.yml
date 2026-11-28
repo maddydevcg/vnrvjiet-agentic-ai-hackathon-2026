@@ -65,7 +65,7 @@ extra:
   announcement: "📅 Day 1 starts <b>Mon 30 Nov, 9:30 AM</b>. Finish the <a href='https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026/setup/'>Setup checklist</a> before you arrive."
   # Google Apps Script web-app URL that stores student progress (see apps-script/README.md).
   # Leave empty to keep progress only in each student's browser.
-  progress_sync_url: ""
+  progress_sync_url: "https://script.google.com/macros/s/AKfycbzRcevagCE6FExJuaQHvjD9bwSHAhnKDwO7CrUwtjW40mRlqupFJVjFQj_bae8itNY/exec"
   community_link: ""           # WhatsApp / Discord invite link, e.g. https://chat.whatsapp.com/xxxx
   forms:
     team_registration: ""      # Google Form URL (see FORMS.md)
