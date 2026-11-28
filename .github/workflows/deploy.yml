@@ -6,6 +6,12 @@ on:
   workflow_dispatch:
   schedule:
     # Rebuild so time-locked pages unlock on schedule (times in UTC; IST = UTC+5:30)
+    # Day pages + slides unlock at 09:00 IST (03:30 UTC). GitHub may delay scheduled runs,
+    # so rebuild every 10 min from 08:40 to 10:20 IST on each day (early runs simply stay locked).
+    - cron: "10-59/10 3 30 11 *"
+    - cron: "0-50/10 4 30 11 *"
+    - cron: "10-59/10 3 1-4 12 *"
+    - cron: "0-50/10 4 1-4 12 *"
     - cron: "35 12 4 12 *"   # Fri 4 Dec 18:05 IST: hackathon problem statements unlock
     - cron: "0 1 * 11,12 *"  # daily 06:30 IST safety rebuild during Nov–Dec
 

@@ -1,3 +1,8 @@
+---
+title: "Day 4: Agentic AI with LangChain & LangGraph"
+release: "2026-12-03T09:00:00+05:30"
+---
+
 # Day 4: Agentic AI with LangChain & LangGraph
 
 <span class="md-tag">Thu 3 Dec 2026</span>
@@ -7,7 +12,7 @@
 
 **Before class:** Confirm that your `GROQ_API_KEY` works (Setup Step 5). CPU runtime is fine today.
 
-[Go to Lab 4 →](lab.md){ .md-button .md-button--primary }
+[Go to Lab 4 →](lab.md){ .md-button .md-button--primary } [:material-book-open-variant: Theory notes](notes.md){ .md-button } [:material-download: Slides (.pptx)](../assets/slides/Day4-Agentic-AI-LangChain-LangGraph.pptx){ .md-button }
 
 ---
 

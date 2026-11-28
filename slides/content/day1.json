@@ -1,0 +1,169 @@
+{
+  "day": 1,
+  "date": "Mon 30 Nov 2026",
+  "file": "Day1-ML-DL-Foundations.pptx",
+  "short": "ML & DL Foundations",
+  "title": "Machine Learning & Deep Learning Foundations",
+  "subtitle": "How models learn from data and make predictions",
+  "next": "Next: Day 2 · NLP, Transformers & Generative AI",
+  "coverNotes": "Welcome everyone. Introduce the trainer and mentors. Set expectations: 6 days, 5 labs, one hackathon, and a portfolio on GitHub by Saturday. Ask: who has trained an ML model before? Who has used ChatGPT? Today we build the foundations that every later day depends on.",
+  "closingNotes": "Recap the three biggest ideas: pipelines prevent leakage, pick metrics for the business cost, and neural networks learn by backprop. Remind students to push the Day 1 notebook to GitHub and take the quiz on the microsite. Tomorrow: GPU runtime.",
+  "slides": [
+    { "type": "agenda", "title": "Today's plan",
+      "items": [
+        { "h": "AI, ML & DL overview", "t": "Where everything fits, and the ML workflow" },
+        { "h": "Data preprocessing & features", "t": "Cleaning, encoding, scaling, leakage" },
+        { "h": "Supervised & unsupervised learning", "t": "Regression, classification, clustering" },
+        { "h": "Model evaluation", "t": "Accuracy, precision, recall, F1, ROC-AUC" },
+        { "h": "Neural networks & backprop", "t": "Neurons, layers, loss, optimizers" },
+        { "h": "CNNs, RNNs & LSTMs", "t": "Architectures for images and sequences" },
+        { "h": "Lab 1: Churn prediction", "t": "scikit-learn + Keras, end to end" }
+      ],
+      "notes": "Walk through the agenda. Morning is concepts with live demos; afternoon is Lab 1. Every concept today shows up in the lab." },
+
+    { "type": "section", "kicker": "PART 1", "title": "AI, ML & DL: the big picture", "subtitle": "Where Generative and Agentic AI come from",
+      "notes": "Transition: before code, let's agree on vocabulary." },
+
+    { "type": "cards", "title": "AI ⊃ ML ⊃ DL ⊃ Generative AI",
+      "lead": "Each layer is a subset of the one before it, and each needs more data and compute.",
+      "cards": [
+        { "h": "Artificial Intelligence", "t": "Machines doing tasks that need 'intelligence': rules, search, planning, learning." },
+        { "h": "Machine Learning", "t": "Systems that learn patterns from data instead of hand-written rules." },
+        { "h": "Deep Learning", "t": "ML with multi-layer neural networks that learn their own features from raw data." },
+        { "h": "Generative & Agentic AI", "t": "DL models that create content (LLMs, diffusion) and act with tools (agents)." }
+      ],
+      "notes": "Example for each: chess engine (AI, rules + search), spam filter (ML), face unlock (DL), ChatGPT (GenAI), an assistant that books a meeting (Agentic). Ask students to give one more example per layer." },
+
+    { "type": "flow", "title": "The machine learning workflow",
+      "steps": [
+        { "h": "Data", "t": "Collect and understand: EDA, class balance, data types" },
+        { "h": "Prepare", "t": "Clean, encode, scale, engineer features" },
+        { "h": "Train", "t": "Fit a model on the training split" },
+        { "h": "Evaluate", "t": "Metrics on held-out test data, then tune" },
+        { "h": "Deploy & explain", "t": "Serve predictions, monitor, explain (Day 3)" }
+      ],
+      "note": "80% of real-world ML effort goes into data and evaluation, not the algorithm.",
+      "notes": "Emphasise the loop between evaluate and train. Mention that the test set is touched once, at the end; validation data is used for tuning." },
+
+    { "type": "section", "kicker": "PART 2", "title": "Data preprocessing & feature engineering", "subtitle": "Garbage in, garbage out",
+      "notes": "Most model problems are data problems." },
+
+    { "type": "cards", "title": "Preparing data for a model",
+      "cards": [
+        { "h": "Clean", "t": ["Fix types (e.g. TotalCharges stored as text)", "Handle missing values: drop, impute", "Remove duplicates and IDs"] },
+        { "h": "Encode", "t": ["Models need numbers", "One-hot encode categories", "Ordinal encode ordered categories"] },
+        { "h": "Scale", "t": ["StandardScaler: mean 0, std 1", "Essential for distance and gradient models", "Trees don't need it"] },
+        { "h": "Engineer", "t": ["Create signals: avg spend, service count", "Domain knowledge beats fancy models", "Check feature importance later"] }
+      ],
+      "notes": "Use the Telco churn dataset as the running example. Show df.info() live and point out TotalCharges is an object column." },
+
+    { "type": "keyidea", "title": "Data leakage: the silent model killer",
+      "big": "Never let test-set information influence training. Fit every preprocessing step on the training split only.",
+      "small": "A scikit-learn Pipeline + ColumnTransformer does this automatically, and makes deployment one object.",
+      "chips": ["train_test_split first", "fit on train", "transform test", "stratify=y"],
+      "notes": "Story: a model with 99% accuracy in the notebook and 60% in production because the scaler saw all the data, or a feature leaked the label (e.g. 'cancellation_date' to predict churn)." },
+
+    { "type": "code", "title": "A leak-proof pipeline in scikit-learn",
+      "code": "prep = ColumnTransformer([\n  (\"num\", StandardScaler(), num_cols),\n  (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"),\n          cat_cols),\n])\n\nmodel = Pipeline([\n  (\"prep\", prep),\n  (\"clf\", RandomForestClassifier(\n            class_weight=\"balanced\")),\n])\n\nX_tr, X_te, y_tr, y_te = train_test_split(\n    X, y, test_size=0.2, stratify=y)\nmodel.fit(X_tr, y_tr)\nmodel.predict(X_te)",
+      "points": ["Numeric and categorical columns get different treatment", "fit() learns scaling only from X_tr", "handle_unknown avoids crashes on unseen categories", "The whole pipeline saves as one file with joblib"],
+      "notes": "Type this live. Show what happens without handle_unknown when a new category appears." },
+
+    { "type": "section", "kicker": "PART 3", "title": "Supervised & unsupervised learning", "subtitle": "Learning with and without labels",
+      "notes": "Two families of problems." },
+
+    { "type": "table", "title": "Supervised vs unsupervised",
+      "headers": ["", "Supervised", "Unsupervised"],
+      "colW": [2.4, 4.86, 4.87],
+      "rows": [
+        ["Data", "Features + labels (the answer)", "Features only"],
+        ["Goal", "Predict the label for new data", "Discover structure or groups"],
+        ["Tasks", "Classification, regression", "Clustering, dimensionality reduction"],
+        ["Algorithms", "Logistic Regression, Random Forest, XGBoost, neural nets", "K-Means, DBSCAN, PCA"],
+        ["Example", "Will this customer churn? What will they pay?", "Which customer segments exist?"]
+      ],
+      "note": "Generative AI pre-training is self-supervised: the label (next word) comes from the data itself.",
+      "notes": "Self-supervised is the bridge to Day 2. LLMs create their own labels by hiding the next token." },
+
+    { "type": "cards", "title": "Regression, classification & clustering",
+      "cards": [
+        { "h": "Regression", "t": ["Predicts a number", "e.g. monthly charges, house price", "Metrics: MAE, RMSE, R²", "Linear Regression, Random Forest Regressor"] },
+        { "h": "Classification", "t": ["Predicts a category", "e.g. churn yes/no, spam/ham", "Outputs class probabilities", "Logistic Regression, Random Forest"] },
+        { "h": "Clustering", "t": ["Groups similar items, no labels", "e.g. customer segments", "Choose k with the elbow method", "K-Means, DBSCAN"] }
+      ],
+      "notes": "Logistic regression is a classifier despite its name. It outputs a probability through the sigmoid function." },
+
+    { "type": "section", "kicker": "PART 4", "title": "Model evaluation", "subtitle": "Accuracy is not enough",
+      "notes": "How do we know if a model is good?" },
+
+    { "type": "points", "title": "The accuracy trap",
+      "items": ["26% of telecom customers churn; 74% stay", "A 'model' that always predicts Stay scores 74% accuracy", "…and catches zero churners. It's useless for the business", "On imbalanced data, look at the confusion matrix", "Then choose the metric that matches the cost of each error"],
+      "callout": { "big": "74% accurate. 0% useful.", "small": "Always compare against a naive baseline before celebrating a score." },
+      "notes": "Ask the room: what accuracy would you expect from always guessing the majority class? This lands the point." },
+
+    { "type": "table", "title": "Classification metrics",
+      "headers": ["Metric", "Formula", "Question it answers", "Use when"],
+      "colW": [1.9, 2.6, 4.13, 3.5],
+      "rows": [
+        ["Accuracy", "(TP+TN) / all", "How often are we right overall?", "Classes are balanced"],
+        ["Precision", "TP / (TP+FP)", "Of those we flagged, how many were real?", "False alarms are costly"],
+        ["Recall", "TP / (TP+FN)", "Of the real positives, how many did we catch?", "Misses are costly (churn, fraud, disease)"],
+        ["F1", "2PR / (P+R)", "Balance of precision and recall", "Imbalanced data, one number"],
+        ["ROC-AUC", "Area under ROC", "How well does it rank positives above negatives?", "Threshold-independent comparison"]
+      ],
+      "note": "Moving the decision threshold trades precision against recall. Pick it for the business, not the default 0.5.",
+      "notes": "Draw a confusion matrix on the board: TP, FP, FN, TN. Map each metric to cells." },
+
+    { "type": "section", "kicker": "PART 5", "title": "Neural networks & backpropagation", "subtitle": "From one neuron to deep networks",
+      "notes": "Now we move to deep learning." },
+
+    { "type": "flow", "title": "How a neural network learns",
+      "steps": [
+        { "h": "Forward pass", "t": "Each neuron: activation(w·x + b). Layers stack these" },
+        { "h": "Loss", "t": "Compare prediction to truth, e.g. binary cross-entropy" },
+        { "h": "Backpropagation", "t": "Chain rule gives the gradient of the loss for every weight" },
+        { "h": "Optimizer step", "t": "Adam / SGD nudges weights downhill: w ← w − lr·∇" }
+      ],
+      "note": "Repeat for every batch, for many epochs. Stop early when validation loss stops improving.",
+      "notes": "Analogy: walking downhill in fog: the gradient tells you the steepest direction, the learning rate is your step size." },
+
+    { "type": "cards", "title": "Key building blocks",
+      "cards": [
+        { "h": "Activations", "t": ["ReLU for hidden layers", "Sigmoid for binary output", "Softmax for multi-class output"] },
+        { "h": "Loss functions", "t": ["Binary cross-entropy", "Categorical cross-entropy", "MSE for regression"] },
+        { "h": "Regularisation", "t": ["Dropout randomly switches off neurons", "Early stopping", "More data beats everything"] },
+        { "h": "Training knobs", "t": ["Learning rate", "Batch size, epochs", "Watch the train vs validation curves"] }
+      ],
+      "notes": "Show an overfitting curve: training loss keeps dropping, validation loss turns up. That is the moment early stopping kicks in." },
+
+    { "type": "code", "title": "A neural network in Keras",
+      "code": "model = keras.Sequential([\n  keras.Input(shape=(n_features,)),\n  keras.layers.Dense(32, activation=\"relu\"),\n  keras.layers.Dropout(0.2),\n  keras.layers.Dense(16, activation=\"relu\"),\n  keras.layers.Dense(1, activation=\"sigmoid\"),\n])\nmodel.compile(optimizer=\"adam\",\n              loss=\"binary_crossentropy\",\n              metrics=[\"accuracy\"])\nmodel.fit(X_train, y_train,\n          validation_split=0.2, epochs=50,\n          callbacks=[EarlyStopping(patience=5)])",
+      "points": ["Input → two hidden layers → one sigmoid output", "Dropout fights overfitting", "Adam = adaptive learning-rate optimizer", "EarlyStopping restores the best weights"],
+      "notes": "Run it live on the churn data; it should land near logistic regression. Point: deep learning shines on unstructured data (images, text), not always on small tables." },
+
+    { "type": "section", "kicker": "PART 6", "title": "CNNs, RNNs & LSTMs", "subtitle": "Architectures for images and sequences",
+      "notes": "Different data shapes need different architectures." },
+
+    { "type": "table", "title": "Choosing an architecture",
+      "headers": ["", "Dense (MLP)", "CNN", "RNN / LSTM"],
+      "colW": [2.2, 3.3, 3.3, 3.33],
+      "rows": [
+        ["Best for", "Tabular data", "Images, spatial grids", "Sequences: text, time series, audio"],
+        ["Key idea", "Every input connects to every neuron", "Filters slide over the image to detect local patterns", "Hidden state carries memory across time steps"],
+        ["Learns", "Feature combinations", "Edges → shapes → objects", "Order and context"],
+        ["Weakness", "Ignores structure", "Needs lots of images", "Slow, forgets long context (LSTM gates help)"],
+        ["Example", "Churn prediction", "X-ray classification", "Sentiment, stock forecasting"]
+      ],
+      "note": "Transformers (Day 2) replaced RNNs for most text tasks: attention instead of recurrence.",
+      "notes": "CNN demo idea: show learned filters from a Fashion-MNIST model. LSTM: explain the forget, input and output gates at a high level only." },
+
+    { "type": "lab", "title": "Lab 1: ML classifier & prediction model",
+      "steps": ["Load the Telco churn data and explore it (EDA)", "Clean, engineer features, build a preprocessing pipeline", "Train Logistic Regression and Random Forest; compare metrics", "Segment customers with K-Means", "Train a Keras neural network with early stopping", "Tune the decision threshold, then push to GitHub"],
+      "outcome": "Understand how ML/DL models learn and make predictions, with a portfolio-ready notebook.",
+      "notebook": "notebooks/day1_churn_model.ipynb",
+      "notes": "Lab runs about 3 hours on CPU. Mentors: watch for students skipping the cleaning step (string to float errors) and passing unscaled data to the NN." },
+
+    { "type": "recap", "title": "Key takeaways",
+      "items": ["AI ⊃ ML ⊃ DL ⊃ GenAI: each builds on the last", "Pipelines prevent data leakage and simplify deployment", "Choose metrics by the cost of each error type", "Neural nets learn by forward pass, loss, backprop and optimizer step", "CNNs for images, LSTMs for sequences, Transformers next", "Your model gets explained with SHAP on Day 3"],
+      "notes": "Quick verbal quiz: ask three students one takeaway each. Then point to the microsite quiz." }
+  ]
+}

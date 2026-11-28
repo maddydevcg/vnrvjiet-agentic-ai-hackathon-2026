@@ -1,0 +1,154 @@
+{
+  "day": 2,
+  "date": "Tue 1 Dec 2026",
+  "file": "Day2-NLP-Transformers-GenAI.pptx",
+  "short": "NLP, Transformers & Generative AI",
+  "title": "NLP, Transformers & Generative AI",
+  "subtitle": "How machines read, understand and write language",
+  "next": "Next: Day 3 · Advanced Generative AI & Explainable AI",
+  "coverNotes": "Recap Day 1 in one minute: pipelines, metrics, backprop. Today we move from tables to text, and from predicting labels to generating language. Ask everyone to switch Colab to a T4 GPU now.",
+  "closingNotes": "Recap: tokens, embeddings, attention, encoder vs decoder, prompting, limits. Push the Day 2 notebook. Tomorrow we explain yesterday's model and meet generative models beyond text.",
+  "slides": [
+    { "type": "agenda", "title": "Today's plan",
+      "items": [
+        { "h": "NLP fundamentals", "t": "Text preprocessing and classic representations" },
+        { "h": "Tokens & embeddings", "t": "How text becomes numbers" },
+        { "h": "Transformers & attention", "t": "The architecture behind every LLM" },
+        { "h": "BERT vs GPT", "t": "Encoders, decoders, contextual embeddings" },
+        { "h": "Hugging Face ecosystem", "t": "Hub, pipelines, fine-tuning" },
+        { "h": "Prompt engineering & responsible use", "t": "Getting good, safe outputs" },
+        { "h": "Lab 2: Text Analyzer & Chatbot", "t": "Pipelines, fine-tuned BERT, LLM chatbot" }
+      ],
+      "notes": "Concepts until lunch, Lab 2 after. Make sure GPU runtimes are ready before the lab." },
+
+    { "type": "section", "kicker": "PART 1", "title": "NLP fundamentals", "subtitle": "Teaching computers to work with human language",
+      "notes": "Why is language hard? Ambiguity, context, sarcasm, many languages." },
+
+    { "type": "cards", "title": "Classic NLP tasks",
+      "cards": [
+        { "h": "Classification", "t": "Sentiment, spam, topic, intent detection" },
+        { "h": "Named entities", "t": "Find people, organisations, places, dates in text" },
+        { "h": "Summarisation", "t": "Condense long documents into key points" },
+        { "h": "Translation", "t": "English ↔ Telugu ↔ Hindi" },
+        { "h": "Question answering", "t": "Find or generate answers from text" },
+        { "h": "Generation", "t": "Write emails, code, stories: the LLM era" }
+      ],
+      "notes": "Ask students which of these they used today without noticing: autocorrect, Gmail smart compose, Google Translate." },
+
+    { "type": "flow", "title": "From raw text to features: the classic way",
+      "steps": [
+        { "h": "Clean", "t": "Lower-case, strip HTML, punctuation, emojis" },
+        { "h": "Tokenise", "t": "Split into words or sub-words" },
+        { "h": "Normalise", "t": "Stop-word removal, stemming, lemmatisation" },
+        { "h": "Represent", "t": "Bag-of-words, TF-IDF vectors" }
+      ],
+      "note": "Transformers need far less manual cleaning: their tokenizer and context do most of the work.",
+      "notes": "TF-IDF weights words that are frequent in a document but rare across documents. It is still a strong baseline for small classification tasks." },
+
+    { "type": "section", "kicker": "PART 2", "title": "Tokens & embeddings", "subtitle": "Turning language into numbers that carry meaning",
+      "notes": "Everything an LLM does starts with tokens." },
+
+    { "type": "cards", "title": "Tokenization",
+      "lead": "Modern models split text into sub-word tokens from a fixed vocabulary of about 30k–200k pieces.",
+      "cards": [
+        { "h": "Why sub-words?", "t": ["Rare words are built from common pieces", "'unbelievable' → un · ##bel · ##iev · ##able", "No out-of-vocabulary failures"] },
+        { "h": "Algorithms", "t": ["WordPiece (BERT)", "Byte-Pair Encoding (GPT)", "SentencePiece (multilingual)"] },
+        { "h": "Why you care", "t": ["LLM limits and pricing are in tokens", "About 1 token ≈ ¾ English word", "Indian languages often use more tokens per word"] }
+      ],
+      "notes": "Demo: tokenise the same sentence with BERT and GPT-2 tokenizers. Show Telugu text taking many more tokens." },
+
+    { "type": "points", "title": "Embeddings: meaning as vectors",
+      "items": ["Each token or sentence becomes a vector (e.g. 384 or 768 numbers)", "Similar meaning → vectors point in similar directions", "Measured with cosine similarity", "Static embeddings (Word2Vec): one vector per word", "Contextual embeddings (BERT): the vector depends on the sentence"],
+      "callout": { "big": "king − man + woman ≈ queen", "small": "Embeddings capture relationships. This idea powers semantic search and RAG on Day 4." },
+      "notes": "Demo from the lab: 'placement drive next week' vs 'recruiters visiting soon' have high similarity despite sharing no words." },
+
+    { "type": "section", "kicker": "PART 3", "title": "The Transformer & attention", "subtitle": "'Attention Is All You Need' (2017)",
+      "notes": "The single most important architecture of the decade." },
+
+    { "type": "flow", "title": "Self-attention in four steps",
+      "steps": [
+        { "h": "Q, K, V", "t": "Each token makes a Query, a Key and a Value vector" },
+        { "h": "Score", "t": "Compare each Query with every Key: Q·Kᵀ / √d" },
+        { "h": "Softmax", "t": "Turn scores into attention weights that sum to 1" },
+        { "h": "Mix", "t": "New token vector = weighted sum of all Values" }
+      ],
+      "note": "'The student submitted the project because she was confident.' Attention links 'she' to 'student'.",
+      "notes": "Multi-head attention runs this several times in parallel so different heads learn different relations: grammar, coreference, position." },
+
+    { "type": "cards", "title": "Why Transformers won",
+      "cards": [
+        { "h": "Parallel", "t": "No recurrence: all tokens are processed at once, so training on GPUs is fast" },
+        { "h": "Long context", "t": "Any token can attend directly to any other, with no forgetting through time steps" },
+        { "h": "Scales", "t": "More data + parameters = predictably better models (scaling laws)" },
+        { "h": "Universal", "t": "Text, images (ViT), audio (Whisper), proteins, code" }
+      ],
+      "notes": "Positional encodings tell the model word order, because attention itself is order-blind." },
+
+    { "type": "table", "title": "BERT vs GPT",
+      "headers": ["", "BERT (encoder)", "GPT (decoder)"],
+      "colW": [2.6, 4.76, 4.77],
+      "rows": [
+        ["Reads", "The whole sentence, both directions", "Left to right only"],
+        ["Pre-training", "Masked-word prediction", "Next-token prediction"],
+        ["Strengths", "Understanding: classification, NER, embeddings", "Generation: chat, writing, code"],
+        ["Typical use", "Fine-tune with a small classifier head", "Prompt it, or instruction-tune it"],
+        ["Examples", "BERT, RoBERTa, DistilBERT", "GPT-4o, Llama, Qwen, Gemma"]
+      ],
+      "note": "T5 and BART are encoder–decoder models, which are good for translation and summarisation.",
+      "notes": "LLM basics: pre-training on trillions of tokens, then instruction tuning, then RLHF/preference tuning to become a helpful assistant." },
+
+    { "type": "section", "kicker": "PART 4", "title": "The Hugging Face ecosystem", "subtitle": "The GitHub of machine learning",
+      "notes": "Where we get models for the next five days." },
+
+    { "type": "cards", "title": "What Hugging Face gives you",
+      "cards": [
+        { "h": "Hub", "t": "Over a million models, datasets and demo Spaces" },
+        { "h": "pipeline()", "t": "One line for sentiment, NER, summarisation, QA, generation" },
+        { "h": "Auto classes", "t": "AutoTokenizer and AutoModel load any architecture by name" },
+        { "h": "Trainer", "t": "Fine-tune with a few lines, with metrics and checkpoints built in" }
+      ],
+      "notes": "Show a model card: license, intended use, limitations. Teach students to read model cards before using a model." },
+
+    { "type": "code", "title": "From pipeline to fine-tuning",
+      "code": "from transformers import pipeline\nclf = pipeline(\"sentiment-analysis\")\nclf(\"The lab was fast but very useful\")\n\n# Fine-tune DistilBERT on IMDB\nmodel = AutoModelForSequenceClassification\\\n    .from_pretrained(\"distilbert-base-uncased\",\n                     num_labels=2)\nargs = TrainingArguments(\"out\",\n    num_train_epochs=2, learning_rate=2e-5,\n    eval_strategy=\"epoch\", fp16=True)\nTrainer(model=model, args=args,\n        train_dataset=train_tok,\n        eval_dataset=test_tok).train()",
+      "points": ["Pipelines are great for prototypes", "Fine-tuning adapts a pretrained model to your labels", "Transfer learning: 3,000 examples are enough", "Accuracy goes from ~50% to ~88% in minutes"],
+      "notes": "Explain transfer learning: the model already knows English; we only teach it our task." },
+
+    { "type": "section", "kicker": "PART 5", "title": "Prompt engineering", "subtitle": "Programming LLMs in plain English",
+      "notes": "The skill everyone will use tomorrow and in the hackathon." },
+
+    { "type": "table", "title": "Prompting techniques",
+      "headers": ["Technique", "What you do", "Example"],
+      "colW": [2.6, 4.2, 5.33],
+      "rows": [
+        ["Role + task", "Say who the model is and what to do", "'You are a placement mentor. List 3 tips…'"],
+        ["Few-shot", "Show 2–3 solved examples", "'Great trainer → POSITIVE. Wifi failed → NEGATIVE…'"],
+        ["Chain-of-thought", "Ask for step-by-step reasoning", "'Think step by step, then answer.'"],
+        ["Output format", "Specify the exact structure", "'Reply only as JSON with keys idea, stack'"],
+        ["Constraints", "Length, audience, what not to do", "'Under 80 words, for first-years, no jargon'"],
+        ["Temperature", "Control randomness", "0.1 for facts, 0.8+ for brainstorming"]
+      ],
+      "notes": "Live demo: run the same task zero-shot then few-shot and compare. Prompts are code: version them and test them." },
+
+    { "type": "cards", "title": "LLM limitations & responsible use",
+      "cards": [
+        { "h": "Hallucination", "t": "Confident, wrong answers. Mitigate with grounding (RAG) and citations" },
+        { "h": "Bias", "t": "Reflects its training data. Test with diverse inputs; review outputs" },
+        { "h": "Prompt injection", "t": "Inputs that override instructions. Validate and isolate tools" },
+        { "h": "Privacy", "t": "Never paste personal or confidential data into public LLMs" },
+        { "h": "Stale knowledge", "t": "There's a training cutoff. Add retrieval or web search" },
+        { "h": "Cost & latency", "t": "Tokens cost money and time. Use small models where possible" }
+      ],
+      "notes": "Students will red-team their own chatbot in the lab. Ask them to record one example of each failure they find." },
+
+    { "type": "lab", "title": "Lab 2: NLP Text Analyzer & GPT-style chatbot",
+      "steps": ["Explore tokens, embeddings and attention maps", "Build a Text Analyzer app with HF pipelines + Gradio", "Fine-tune DistilBERT on IMDB and compare before and after", "Load Qwen2.5-1.5B-Instruct and run prompt experiments", "Build a chatbot with memory in Gradio", "Red-team it: hallucination, bias, injection"],
+      "outcome": "Use pretrained NLP/LLM models and build Generative AI applications.",
+      "notebook": "notebooks/day2_nlp_genai.ipynb",
+      "notes": "GPU required. If GPU quota runs out, students can skip fine-tuning and still do the pipelines and chatbot with a smaller model (Qwen2.5-0.5B)." },
+
+    { "type": "recap", "title": "Key takeaways",
+      "items": ["Text → tokens → embeddings → transformer layers", "Attention lets every token use the whole context", "BERT understands; GPT generates", "Hugging Face: pipelines to prototype, Trainer to fine-tune", "Good prompts: role, examples, format, constraints", "LLMs hallucinate. Ground them, test them, review them"],
+      "notes": "Point to the Day 2 quiz on the microsite." }
+  ]
+}

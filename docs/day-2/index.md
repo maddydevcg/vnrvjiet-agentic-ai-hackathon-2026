@@ -1,3 +1,8 @@
+---
+title: "Day 2: NLP, Transformers & Generative AI"
+release: "2026-12-01T09:00:00+05:30"
+---
+
 # Day 2: NLP, Transformers & Generative AI
 
 <span class="md-tag">Tue 1 Dec 2026</span>
@@ -7,7 +12,7 @@
 
 **Before class:** Switch your Colab runtime to **T4 GPU**. Optionally read *The Illustrated Transformer* by Jay Alammar.
 
-[Go to Lab 2 →](lab.md){ .md-button .md-button--primary }
+[Go to Lab 2 →](lab.md){ .md-button .md-button--primary } [:material-book-open-variant: Theory notes](notes.md){ .md-button } [:material-download: Slides (.pptx)](../assets/slides/Day2-NLP-Transformers-GenAI.pptx){ .md-button }
 
 ---
 

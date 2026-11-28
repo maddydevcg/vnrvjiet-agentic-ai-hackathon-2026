@@ -119,18 +119,23 @@ nav:
   - Days:
       - Day 1 · ML & DL Foundations:
           - day-1/index.md
+          - Theory Notes: day-1/notes.md
           - Lab 1 · Churn Model: day-1/lab.md
       - Day 2 · NLP, Transformers & GenAI:
           - day-2/index.md
+          - Theory Notes: day-2/notes.md
           - Lab 2 · NLP Analyzer & Chatbot: day-2/lab.md
       - Day 3 · Advanced GenAI & XAI:
           - day-3/index.md
+          - Theory Notes: day-3/notes.md
           - Lab 3 · XAI, Autoencoders, Multimodal: day-3/lab.md
       - Day 4 · LangChain & LangGraph:
           - day-4/index.md
+          - Theory Notes: day-4/notes.md
           - Lab 4 · RAG Research Assistant: day-4/lab.md
       - Day 5 · CrewAI & AutoGen:
           - day-5/index.md
+          - Theory Notes: day-5/notes.md
           - Lab 5 · Multi-Agent Crew: day-5/lab.md
           - Bonus · Vibe Coding: day-5/vibe-coding.md
   - Hackathon:
@@ -142,6 +147,7 @@ nav:
       - Live Timer: hackathon/live.md
   - Resources:
       - resources/index.md
+      - Slides & Notes: resources/slides.md
       - Cheat Sheets: resources/cheatsheets.md
       - Glossary: resources/glossary.md
       - FAQ & Troubleshooting: resources/faq.md

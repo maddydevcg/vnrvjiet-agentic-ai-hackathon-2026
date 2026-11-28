@@ -1,3 +1,8 @@
+---
+title: "Bonus Lab: Vibe Coding: Build & Ship an AI-Powered App"
+release: "2026-12-04T09:00:00+05:30"
+---
+
 # Bonus Lab: Vibe Coding: Build & Ship an AI-Powered App
 
 **Goal:** Go from idea to a **deployed, working web app** in about 90 minutes by describing what you want in plain English and co-creating the code with AI tools.

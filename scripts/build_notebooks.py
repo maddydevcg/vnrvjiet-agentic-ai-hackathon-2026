@@ -44,7 +44,7 @@ def md_cells(text):
 
 
 def build(src: Path, out: Path):
-    text = COLAB_TIP.sub("", src.read_text())
+    text = COLAB_TIP.sub("", re.sub(r"\A---\n.*?\n---\n+", "", src.read_text(), flags=re.S))
     nb = nbf.v4.new_notebook()
     page = src.parent.name + "/lab/"
     title = text.splitlines()[0].lstrip("# ").strip()

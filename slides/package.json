@@ -1,0 +1,7 @@
+{
+  "name": "bootcamp-slides",
+  "private": true,
+  "description": "Generates the Day 1-5 PowerPoint decks from slides/content/*.json",
+  "scripts": { "build": "node build_decks.js" },
+  "dependencies": { "pptxgenjs": "^3.12.0" }
+}

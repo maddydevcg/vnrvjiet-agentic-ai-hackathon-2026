@@ -1,3 +1,8 @@
+---
+title: "Day 3: Advanced Generative AI & Explainable AI"
+release: "2026-12-02T09:00:00+05:30"
+---
+
 # Day 3: Advanced Generative AI & Explainable AI
 
 <span class="md-tag">Wed 2 Dec 2026</span>
@@ -7,7 +12,7 @@
 
 **Before class:** Keep your Day 1 notebook handy, because you'll explain that churn model today. Use a **T4 GPU** runtime.
 
-[Go to Lab 3 →](lab.md){ .md-button .md-button--primary }
+[Go to Lab 3 →](lab.md){ .md-button .md-button--primary } [:material-book-open-variant: Theory notes](notes.md){ .md-button } [:material-download: Slides (.pptx)](../assets/slides/Day3-Advanced-GenAI-XAI.pptx){ .md-button }
 
 ---
 

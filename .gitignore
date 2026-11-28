@@ -6,3 +6,4 @@ venv/
 .env
 *.joblib
 *.keras
+node_modules/

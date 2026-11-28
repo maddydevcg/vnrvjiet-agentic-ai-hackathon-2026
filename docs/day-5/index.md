@@ -1,3 +1,8 @@
+---
+title: "Day 5: Multi-Agent AI with CrewAI & AutoGen"
+release: "2026-12-04T09:00:00+05:30"
+---
+
 # Day 5: Multi-Agent AI with CrewAI & AutoGen
 
 <span class="md-tag">Fri 4 Dec 2026</span>
@@ -5,7 +10,7 @@
 !!! abstract "Today's goal"
     Build a collaborative multi-agent application that completes a real-world task end-to-end, then get ready for tomorrow's hackathon with Vibe Coding.
 
-[Go to Lab 5 →](lab.md){ .md-button .md-button--primary } [Vibe Coding lab →](vibe-coding.md){ .md-button }
+[Go to Lab 5 →](lab.md){ .md-button .md-button--primary } [:material-book-open-variant: Theory notes](notes.md){ .md-button } [:material-download: Slides (.pptx)](../assets/slides/Day5-Multi-Agent-CrewAI-AutoGen.pptx){ .md-button } [Vibe Coding lab →](vibe-coding.md){ .md-button }
 
 ---
 

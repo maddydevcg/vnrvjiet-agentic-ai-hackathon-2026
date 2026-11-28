@@ -1,3 +1,8 @@
+---
+title: "Day 1: Machine Learning & Deep Learning Foundations"
+release: "2026-11-30T09:00:00+05:30"
+---
+
 # Day 1: Machine Learning & Deep Learning Foundations
 
 <span class="md-tag">Mon 30 Nov 2026</span>
@@ -7,7 +12,7 @@
 
 **Before class (10 min):** Complete [Setup (Lab 0)](../setup.md). Optionally watch *3Blue1Brown – But what is a neural network?* on YouTube.
 
-[Go to Lab 1 →](lab.md){ .md-button .md-button--primary }
+[Go to Lab 1 →](lab.md){ .md-button .md-button--primary } [:material-book-open-variant: Theory notes](notes.md){ .md-button } [:material-download: Slides (.pptx)](../assets/slides/Day1-ML-DL-Foundations.pptx){ .md-button }
 
 ---
 

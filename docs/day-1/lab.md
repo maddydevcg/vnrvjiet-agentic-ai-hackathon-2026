@@ -1,3 +1,8 @@
+---
+title: "Day 1 Lab: ML Classifier & Prediction Model (Lab 1)"
+release: "2026-11-30T09:00:00+05:30"
+---
+
 # Day 1 Lab: ML Classifier & Prediction Model (Lab 1)
 
 **Theme:** Machine Learning & Deep Learning Foundations

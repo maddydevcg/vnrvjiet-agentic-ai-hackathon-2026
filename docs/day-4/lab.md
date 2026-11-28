@@ -1,3 +1,8 @@
+---
+title: "Day 4 Lab: RAG-Powered AI Research Assistant (Lab 4)"
+release: "2026-12-03T09:00:00+05:30"
+---
+
 # Day 4 Lab: RAG-Powered AI Research Assistant (Lab 4)
 
 **Theme:** Agentic AI with LangChain & LangGraph

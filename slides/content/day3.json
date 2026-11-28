@@ -1,0 +1,149 @@
+{
+  "day": 3,
+  "date": "Wed 2 Dec 2026",
+  "file": "Day3-Advanced-GenAI-XAI.pptx",
+  "short": "Advanced Generative AI & Explainable AI",
+  "title": "Advanced Generative AI & Explainable AI",
+  "subtitle": "Opening the black box, and models that generate",
+  "next": "Next: Day 4 · Agentic AI with LangChain & LangGraph",
+  "coverNotes": "Recap Day 2 briefly. Today has two halves: understanding why models decide what they decide (XAI), and models that learn to compress and generate data (autoencoders, VAEs, GANs), ending with multimodal AI.",
+  "closingNotes": "Recap: SHAP and LIME, AE for anomalies, VAE/GAN for generation, adversarial risks, multimodal models. Tomorrow we start Agentic AI. Make sure the Groq API key works tonight.",
+  "slides": [
+    { "type": "agenda", "title": "Today's plan",
+      "items": [
+        { "h": "Explainable AI", "t": "Why it matters; SHAP and LIME" },
+        { "h": "Autoencoders", "t": "Representation learning and anomaly detection" },
+        { "h": "VAEs & latent spaces", "t": "Compress and generate" },
+        { "h": "GANs", "t": "Generator vs discriminator" },
+        { "h": "Adversarial ML", "t": "Attacks and defences" },
+        { "h": "Multimodal AI & trends", "t": "Text + image + audio" },
+        { "h": "Lab 3", "t": "SHAP, anomaly detector, multimodal app" }
+      ],
+      "notes": "Reuse the Day 1 churn model for XAI. That continuity matters to students." },
+
+    { "type": "section", "kicker": "PART 1", "title": "Explainable AI (XAI)", "subtitle": "'The model said so' is not an answer",
+      "notes": "Start with a story: a loan rejected, and the customer asks why." },
+
+    { "type": "cards", "title": "Why explainability matters",
+      "cards": [
+        { "h": "Trust", "t": "Doctors, bankers and managers won't act on a black box" },
+        { "h": "Debugging", "t": "Find leaks and spurious features, e.g. the model learned the hospital's watermark" },
+        { "h": "Fairness", "t": "Detect decisions driven by gender, caste, pin code" },
+        { "h": "Regulation", "t": "Credit, insurance and hiring increasingly require explanations" }
+      ],
+      "notes": "Famous example: a pneumonia model that learned asthma patients were low-risk, because they were sent straight to the ICU." },
+
+    { "type": "table", "title": "SHAP vs LIME",
+      "headers": ["", "SHAP", "LIME"],
+      "colW": [2.6, 4.76, 4.77],
+      "rows": [
+        ["Idea", "Shapley values: each feature's fair share of the prediction", "Perturb the input and fit a simple local surrogate model"],
+        ["Scope", "Local (one prediction) and global (whole model)", "Local only"],
+        ["Consistency", "Stable and theoretically grounded", "Can vary between runs"],
+        ["Speed", "Fast for trees (TreeExplainer)", "Moderate; model-agnostic"],
+        ["Key plots", "Beeswarm, bar, waterfall", "Feature weight bar chart"]
+      ],
+      "notes": "Shapley values come from cooperative game theory: how to fairly split a prize among players. Here the players are the features." },
+
+    { "type": "flow", "title": "Reading a SHAP explanation",
+      "steps": [
+        { "h": "Base value", "t": "The model's average prediction across all data" },
+        { "h": "Feature pushes", "t": "Each feature pushes up (towards churn) or down" },
+        { "h": "Sum", "t": "Base + all pushes = this customer's prediction" },
+        { "h": "Global view", "t": "Beeswarm: every customer, every feature, at once" }
+      ],
+      "note": "'Flagged mainly because: month-to-month contract, 2-month tenure, fibre internet, no tech support.'",
+      "notes": "Show the waterfall plot from the lab. Have students explain it out loud as if to a manager." },
+
+    { "type": "section", "kicker": "PART 2", "title": "Autoencoders & VAEs", "subtitle": "Learning compressed representations",
+      "notes": "From explaining models to models that learn representations." },
+
+    { "type": "flow", "title": "How an autoencoder works",
+      "steps": [
+        { "h": "Input", "t": "e.g. 29 transaction features" },
+        { "h": "Encoder", "t": "Compresses to a small latent code (8 numbers)" },
+        { "h": "Decoder", "t": "Reconstructs the input from the code" },
+        { "h": "Loss", "t": "Reconstruction error: how different is output from input?" }
+      ],
+      "note": "Train only on normal data. Anything unusual reconstructs poorly, so high error = anomaly.",
+      "notes": "Applications: fraud, machine faults, network intrusion, defect detection, denoising images." },
+
+    { "type": "points", "title": "Anomaly detection with autoencoders",
+      "items": ["Credit card data: 284,807 transactions, only 492 frauds (0.17%)", "Labels are rare and fraud patterns keep changing", "Train the AE on normal transactions only", "Score each transaction by reconstruction error", "Pick a threshold, e.g. the 99th percentile of normal errors"],
+      "callout": { "big": "ROC-AUC ≈ 0.95", "small": "…without the model ever seeing a fraud label. That's the power of representation learning." },
+      "notes": "Discuss the precision vs recall trade-off when choosing the threshold, the same idea as Day 1." },
+
+    { "type": "cards", "title": "Variational autoencoders (VAEs)",
+      "cards": [
+        { "h": "Probabilistic code", "t": "The encoder outputs a mean and variance, a distribution, not a point" },
+        { "h": "Two-part loss", "t": "Reconstruction + KL divergence, which keeps the latent space smooth" },
+        { "h": "Generation", "t": "Sample a random point in latent space, decode it, and get new data" },
+        { "h": "Latent arithmetic", "t": "Interpolate between two faces or digits smoothly" }
+      ],
+      "notes": "The reparameterisation trick lets gradients flow through random sampling. Mention it only briefly." },
+
+    { "type": "section", "kicker": "PART 3", "title": "Generative Adversarial Networks", "subtitle": "Two networks, one game",
+      "notes": "GANs produced the first photorealistic fake faces." },
+
+    { "type": "flow", "title": "The GAN game",
+      "steps": [
+        { "h": "Generator", "t": "Turns random noise into a fake image" },
+        { "h": "Discriminator", "t": "Judges each image: real or fake?" },
+        { "h": "Feedback", "t": "The generator learns from the discriminator's mistakes" },
+        { "h": "Equilibrium", "t": "Fakes become indistinguishable from real data" }
+      ],
+      "note": "Analogy: a counterfeiter and a police officer, both getting better every round.",
+      "notes": "Problems: mode collapse (the generator makes one kind of output), unstable training. Diffusion models now dominate image generation." },
+
+    { "type": "table", "title": "Generative model family",
+      "headers": ["Model", "Learns", "Strength", "Weakness"],
+      "colW": [2.4, 3.4, 3.2, 3.13],
+      "rows": [
+        ["Autoencoder", "Compressed code", "Anomaly detection, denoising", "Not a true generator"],
+        ["VAE", "Latent distribution", "Smooth latent space", "Blurry samples"],
+        ["GAN", "Generator vs discriminator", "Sharp, realistic images", "Unstable training"],
+        ["Diffusion", "Reverse a noising process", "State-of-the-art images", "Slow sampling"],
+        ["LLM", "Next-token prediction", "Text, code, reasoning", "Hallucination"]
+      ],
+      "notes": "This table connects Day 2 and Day 3: all of these are generative models." },
+
+    { "type": "section", "kicker": "PART 4", "title": "Adversarial ML", "subtitle": "When inputs are designed to fool the model",
+      "notes": "Security matters once models are deployed." },
+
+    { "type": "cards", "title": "Attacks and defences",
+      "cards": [
+        { "h": "Evasion (FGSM)", "t": ["x' = x + ε · sign(∇loss)", "Invisible noise flips the prediction", "e.g. a stop sign read as speed limit"] },
+        { "h": "Poisoning", "t": ["Corrupt the training data", "Plant backdoor triggers"] },
+        { "h": "LLM attacks", "t": ["Prompt injection, jailbreaks", "Data exfiltration through tools"] },
+        { "h": "Defences", "t": ["Adversarial training", "Input validation, monitoring", "Least-privilege tools for agents"] }
+      ],
+      "notes": "Link to Day 4–5: agents with tools make prompt injection a real security risk." },
+
+    { "type": "section", "kicker": "PART 5", "title": "Multimodal AI", "subtitle": "Models that see, hear and read",
+      "notes": "The most visible trend in AI products today." },
+
+    { "type": "cards", "title": "Multimodal models you'll use today",
+      "cards": [
+        { "h": "CLIP", "t": "Images and text share one embedding space, which enables zero-shot classification and image search" },
+        { "h": "BLIP", "t": "Image captioning: image → descriptive sentence" },
+        { "h": "Whisper", "t": "Speech → text in 90+ languages, including Hindi and Telugu" },
+        { "h": "Vision-language LLMs", "t": "Ask questions about a photo, chart or document" }
+      ],
+      "notes": "Hackathon idea seeds: scan a lab report photo, voice-note to summary, diagram to explanation." },
+
+    { "type": "keyidea", "title": "Research trends to watch",
+      "big": "Smaller, multimodal, explainable, agentic: AI is moving from models you query to systems that act.",
+      "chips": ["Diffusion & video", "Small language models", "Interpretability", "AI safety & evals", "Agents"],
+      "notes": "Encourage M.Tech students to pick thesis topics here. XAI for LLMs and evaluation of agents are wide open areas." },
+
+    { "type": "lab", "title": "Lab 3: Explainability, anomalies & multimodal",
+      "steps": ["Rebuild the Day 1 churn model", "Explain it globally (beeswarm) and locally (waterfall)", "Compare with LIME for the same customer", "Train an autoencoder on normal card transactions", "Detect fraud by reconstruction error, then pick a threshold", "Build an image describer with CLIP + BLIP (+ Whisper)"],
+      "outcome": "Practical exposure to advanced models, model explainability and multimodal AI.",
+      "notebook": "notebooks/day3_xai_autoencoder_multimodal.ipynb",
+      "notes": "Credit card CSV is ~150 MB. Have a shared Drive copy in case campus bandwidth is slow." },
+
+    { "type": "recap", "title": "Key takeaways",
+      "items": ["Explainability builds trust and catches bugs", "SHAP: consistent, local + global; LIME: local surrogate", "Autoencoders detect anomalies via reconstruction error", "VAEs and GANs generate new data", "Adversarial inputs and prompt injection are real risks", "Multimodal models connect text, images and audio"],
+      "notes": "Point to the Day 3 quiz. Remind: tomorrow needs the Groq key." }
+  ]
+}

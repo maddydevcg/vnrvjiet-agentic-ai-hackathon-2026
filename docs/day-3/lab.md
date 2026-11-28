@@ -1,3 +1,8 @@
+---
+title: "Day 3 Lab: Explainability, Anomaly Detection & Multimodal AI (Lab 3)"
+release: "2026-12-02T09:00:00+05:30"
+---
+
 # Day 3 Lab: Explainability, Anomaly Detection & Multimodal AI (Lab 3)
 
 **Theme:** Advanced Generative AI & Explainable AI

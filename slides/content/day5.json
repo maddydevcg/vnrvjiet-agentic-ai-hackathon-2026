@@ -1,0 +1,137 @@
+{
+  "day": 5,
+  "date": "Fri 4 Dec 2026",
+  "file": "Day5-Multi-Agent-CrewAI-AutoGen.pptx",
+  "short": "Multi-Agent AI with CrewAI & AutoGen",
+  "title": "Multi-Agent AI with CrewAI & AutoGen",
+  "subtitle": "Teams of specialised agents that collaborate end to end",
+  "next": "Tomorrow · AI Innovation Hackathon, 9:00 AM. Problem statements unlock tonight at 6 PM",
+  "coverNotes": "Final training day. We go from one agent to teams of agents, compare three frameworks, and finish with vibe coding to prepare for tomorrow's hackathon.",
+  "closingNotes": "Recap the day and the whole week. Explain hackathon logistics: teams of 3–4, register by 10 AM, submit by 3:45 PM. Problem statements unlock at 6 PM tonight on the microsite.",
+  "slides": [
+    { "type": "agenda", "title": "Today's plan",
+      "items": [
+        { "h": "Single vs multi-agent", "t": "When one agent isn't enough" },
+        { "h": "Roles, delegation & communication", "t": "How agents collaborate" },
+        { "h": "CrewAI", "t": "Crews, agents, tasks, tools" },
+        { "h": "AutoGen", "t": "Conversational agent teams" },
+        { "h": "Framework comparison", "t": "LangGraph vs CrewAI vs AutoGen" },
+        { "h": "Lab 5 + Vibe Coding", "t": "Research crew, then hackathon prep" }
+      ],
+      "notes": "Keep the last 90 minutes for vibe coding and hackathon briefing." },
+
+    { "type": "section", "kicker": "PART 1", "title": "From one agent to many", "subtitle": "Specialisation beats one giant prompt",
+      "notes": "Analogy: a company has researchers, analysts and editors, not one person doing everything." },
+
+    { "type": "table", "title": "Single agent vs multi-agent",
+      "headers": ["", "Single agent", "Multi-agent"],
+      "colW": [2.6, 4.76, 4.77],
+      "rows": [
+        ["Who works", "One LLM with many tools", "Several specialised agents"],
+        ["Prompts", "One large, general prompt", "Focused prompt per role"],
+        ["Strength", "Simple, cheap, fast", "Quality on long, multi-step work"],
+        ["Failure mode", "Confused on long tasks", "Coordination overhead, more LLM calls"],
+        ["Best for", "Q&A, single-skill tasks", "Research → analysis → review pipelines"]
+      ],
+      "note": "Rule of thumb: add agents only when one agent with good tools clearly struggles.",
+      "notes": "Cost check: a 3-agent crew can make 10–30 LLM calls. On the Groq free tier, watch the rate limits." },
+
+    { "type": "cards", "title": "How agents collaborate",
+      "cards": [
+        { "h": "Roles", "t": "Each agent has a role, goal, backstory and its own tools" },
+        { "h": "Delegation", "t": "A manager or agent hands sub-tasks to the best specialist" },
+        { "h": "Communication", "t": "Pass task outputs (context) or exchange messages (chat)" },
+        { "h": "Plan → execute → evaluate", "t": "A reviewer or critic agent acts as the quality gate" }
+      ],
+      "notes": "Evaluation is the most underrated part. Reviewer agents catch hallucinations and missing citations." },
+
+    { "type": "section", "kicker": "PART 2", "title": "CrewAI", "subtitle": "Role-playing agent teams",
+      "notes": "The easiest framework to get a multi-agent pipeline running." },
+
+    { "type": "cards", "title": "CrewAI building blocks",
+      "cards": [
+        { "h": "Agent", "t": "role, goal, backstory, tools, llm" },
+        { "h": "Task", "t": "description, expected_output, agent, context, output_file" },
+        { "h": "Tool", "t": "@tool function with a clear docstring the agent reads" },
+        { "h": "Crew", "t": "agents + tasks + process (sequential or hierarchical)" }
+      ],
+      "notes": "expected_output is the most important field. It tells the agent what 'done' looks like." },
+
+    { "type": "flow", "title": "Lab 5 crew: research & reporting",
+      "steps": [
+        { "h": "🔎 Researcher", "t": "Web search + your Day 4 paper-search tool; cites sources" },
+        { "h": "📊 Analyst", "t": "Trends, comparison table, student project ideas" },
+        { "h": "✅ Reviewer", "t": "Fact-checks, removes unsupported claims, writes report.md" }
+      ],
+      "note": "context=[research_task] wires each agent's output into the next task.",
+      "notes": "Your Day 4 RAG system becomes a tool here. That reuse is the point of the whole week." },
+
+    { "type": "code", "title": "A crew in code",
+      "code": "llm = LLM(model=\"groq/llama-3.3-70b-versatile\")\n\nresearcher = Agent(\n  role=\"Senior AI Researcher\",\n  goal=\"Gather sourced facts on {topic}\",\n  backstory=\"Meticulous; always cites.\",\n  tools=[web_search, paper_search], llm=llm)\n\nresearch = Task(\n  description=\"Research {topic}...\",\n  expected_output=\"10-15 cited bullets\",\n  agent=researcher)\n\ncrew = Crew(agents=[researcher, analyst,\n                    reviewer],\n            tasks=[research, analysis, review],\n            process=Process.sequential,\n            max_rpm=20)\ncrew.kickoff(inputs={\"topic\": \"RAG\"})",
+      "points": ["{topic} placeholders are filled at kickoff", "Model strings need the groq/ prefix", "max_rpm keeps you inside free-tier limits", "Process.hierarchical adds a manager LLM"],
+      "notes": "Show the verbose log: Thought → Action → Observation. Students love watching agents think." },
+
+    { "type": "section", "kicker": "PART 3", "title": "AutoGen", "subtitle": "Agents as participants in a conversation",
+      "notes": "A different mental model: a group chat of agents." },
+
+    { "type": "cards", "title": "AutoGen AgentChat concepts",
+      "cards": [
+        { "h": "AssistantAgent", "t": "An LLM-backed participant with a system message and optional tools" },
+        { "h": "Teams", "t": "RoundRobinGroupChat, SelectorGroupChat: who speaks next" },
+        { "h": "Termination", "t": "Stop on 'APPROVE', after N messages, or on a timeout" },
+        { "h": "Model clients", "t": "OpenAI-compatible, so it works with Groq via base_url" }
+      ],
+      "notes": "Microsoft has since introduced the Microsoft Agent Framework as AutoGen's successor. The concepts carry over directly." },
+
+    { "type": "flow", "title": "Writer–critic loop",
+      "steps": [
+        { "h": "Writer drafts", "t": "LinkedIn post about the bootcamp" },
+        { "h": "Critic reviews", "t": "2–3 specific improvements" },
+        { "h": "Writer revises", "t": "Applies the feedback" },
+        { "h": "Critic approves", "t": "Says APPROVE, so the team stops" }
+      ],
+      "note": "Self-critique loops raise quality noticeably, at the cost of more tokens.",
+      "notes": "Always add MaxMessageTermination as a safety net so agents can't loop forever." },
+
+    { "type": "section", "kicker": "PART 4", "title": "Choosing a framework", "subtitle": "LangGraph vs CrewAI vs AutoGen",
+      "notes": "Students should leave able to justify a choice in the hackathon presentation." },
+
+    { "type": "table", "title": "Framework comparison",
+      "headers": ["", "LangGraph", "CrewAI", "AutoGen"],
+      "colW": [2.4, 3.25, 3.25, 3.23],
+      "rows": [
+        ["Mental model", "Graph / state machine", "Role-playing team with tasks", "Conversation between agents"],
+        ["Control over flow", "Highest (explicit edges)", "Medium (process type)", "Medium (turn-taking)"],
+        ["Learning curve", "Steeper", "Easiest", "Moderate"],
+        ["Human-in-the-loop", "interrupt() + checkpointer", "human_input on tasks", "UserProxyAgent"],
+        ["Shines at", "Production workflows, approvals", "Fast role-based pipelines", "Debate, critique, code loops"]
+      ],
+      "notes": "There is no best framework, only the best fit. Many production systems combine them." },
+
+    { "type": "cards", "title": "Real-world multi-agent applications",
+      "cards": [
+        { "h": "Research & reports", "t": "Market scans, literature reviews, competitor briefs" },
+        { "h": "Customer support", "t": "Triage → KB lookup → draft → human approve" },
+        { "h": "Software", "t": "Planner, coder and tester agents; code-review bots" },
+        { "h": "IT operations", "t": "Log analysis → root cause → runbook suggestion" },
+        { "h": "Healthcare", "t": "Intake → summary → clinician review" },
+        { "h": "Education", "t": "Tutor, quiz-maker and grader working together" }
+      ],
+      "notes": "Each of these maps onto a hackathon track. Ask students to sketch one in 5 minutes." },
+
+    { "type": "lab", "title": "Lab 5: Multi-agent research system",
+      "steps": ["Build a single CrewAI agent with a web-search tool", "Add your Day 4 RAG retriever as a paper-search tool", "Create Researcher → Analyst → Reviewer tasks", "Run the crew and inspect report.md and token usage", "Build an AutoGen writer–critic team on Groq", "Fill in the framework comparison table"],
+      "outcome": "A collaborative multi-agent application that completes a real-world task end to end.",
+      "notebook": "notebooks/day5_multi_agent.ipynb",
+      "notes": "CrewAI install sometimes needs a runtime restart in Colab. Rate limits: set max_rpm=10 if 429s appear." },
+
+    { "type": "keyidea", "title": "Vibe coding: build the UI fast",
+      "big": "Describe what you want in plain English, co-create the code with AI tools, then test and iterate one change at a time.",
+      "chips": ["Claude", "Gemini", "Cursor", "Replit", "Bolt.new", "Lovable", "GitHub"],
+      "notes": "Run the Vibe Coding bonus lab: PRD → generate → iterate → add the LLM feature → deploy. Stress keeping API keys server-side." },
+
+    { "type": "recap", "title": "Key takeaways & hackathon prep",
+      "items": ["Multi-agent = specialists + communication + a quality gate", "CrewAI: agents, tasks, tools, crew", "AutoGen: conversational teams with termination", "Pick the framework by how much control you need", "Teams of 3–4: register by 10 AM tomorrow", "Problem statements unlock tonight at 6 PM"],
+      "notes": "Show the hackathon rubric: Technical Implementation is 30%. A working demo beats an ambitious broken one." }
+  ]
+}

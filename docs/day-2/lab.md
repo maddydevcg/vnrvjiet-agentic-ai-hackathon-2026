@@ -1,3 +1,8 @@
+---
+title: "Day 2 Lab: NLP Text Analyzer & GPT-style Chatbot (Lab 2)"
+release: "2026-12-01T09:00:00+05:30"
+---
+
 # Day 2 Lab: NLP Text Analyzer & GPT-style Chatbot (Lab 2)
 
 **Theme:** NLP, Transformers & Generative AI

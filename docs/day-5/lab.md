@@ -1,3 +1,8 @@
+---
+title: "Day 5 Lab: Multi-Agent Research & Reporting System (Lab 5)"
+release: "2026-12-04T09:00:00+05:30"
+---
+
 # Day 5 Lab: Multi-Agent Research & Reporting System (Lab 5)
 
 **Theme:** Multi-Agent AI with CrewAI & AutoGen
