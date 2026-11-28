@@ -45,6 +45,18 @@ def _when(value):
     return _parse(value).astimezone(IST).strftime("%a %d %b, %I:%M %p IST")
 
 
+def on_config(config):
+    # Admin preview build (see .github/workflows/deploy.yml): everything unlocked,
+    # a warning banner, and noindex so search engines skip it.
+    if os.environ.get("ADMIN_PREVIEW") == "1":
+        config.extra["admin_preview"] = True
+        config.extra["announcement"] = (
+            "🔐 <b>ADMIN PREVIEW</b>: all days, slides and problem statements are unlocked here. "
+            "Do not share this link with students."
+        )
+    return config
+
+
 def on_files(files, config):
     for src, rel in ASSETS.items():
         if _locked(rel):

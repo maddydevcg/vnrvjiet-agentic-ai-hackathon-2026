@@ -44,6 +44,19 @@ PREVIEW_ALL=1 mkdocs serve       # also shows time-locked pages
 
 Add `?now=2026-12-05T11:30` to any URL to preview the countdown, today card and live timer at that moment.
 
+## Admin preview (everything unlocked)
+
+Every deploy also builds a fully unlocked copy of the site, including all days, slides and problem statements, at a **secret path**:
+
+```
+https://maddydevcg.github.io/vnrvjiet-agentic-ai-hackathon-2026/<ADMIN_PATH>/
+```
+
+- The path comes from the repository secret `ADMIN_PATH` (Settings → Secrets and variables → Actions). It must be 12–64 characters of letters, digits, `-` or `_`.
+- Anyone with the link can open the admin copy. Share it only with trainers and mentors.
+- To change the link (e.g. if it leaks), update the secret and re-run **Actions → Deploy site → Run workflow**.
+- The admin copy shows an "ADMIN PREVIEW" banner and carries `noindex` so search engines skip it.
+
 ## Deployment
 
 The `.github/workflows/deploy.yml` workflow builds and deploys to GitHub Pages on every push to `main`. It also runs on a schedule so that time-locked pages unlock automatically.
