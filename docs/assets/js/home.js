@@ -88,6 +88,30 @@
       }
     });
 
+    /* ── Hackathon page: countdown + timeline ──────────── */
+    const hcd = document.getElementById("hack-countdown");
+    const H = B.hackathon;
+    const items = H.agenda.map(a => ({ ...a, s: BC.at(H.date, a.start), e: BC.at(H.date, a.end) }));
+    if (hcd) {
+      const first = items[0], last = items[items.length - 1], cur = items.find(a => now >= a.s && now < a.e);
+      if (now < first.s) {
+        const t = BC.split(first.s - now);
+        hcd.innerHTML = `<div class="countdown-label">Hackathon starts in</div><div class="countdown">` +
+          [["d", "days"], ["h", "hrs"], ["m", "min"], ["s", "sec"]]
+            .map(([k, l]) => `<div class="unit"><span class="num">${BC.pad(t[k])}</span><span class="lbl">${l}</span></div>`).join("") + "</div>";
+      } else if (cur) {
+        const t = BC.split(cur.e - now);
+        hcd.innerHTML = `<div class="hk-live"><span class="dot">● LIVE NOW</span><b>${cur.name}</b><span>${BC.pad(t.h)}:${BC.pad(t.m)}:${BC.pad(t.s)} left in this phase</span></div>`;
+      } else if (now >= last.e) {
+        hcd.innerHTML = `<div class="hk-live"><span class="dot" style="color:var(--yellow)">★ THAT'S A WRAP</span><b>Thank you, innovators! See the winners below.</b></div>`;
+      }
+    }
+    document.querySelectorAll(".hk-timeline li[data-start]").forEach(li => {
+      const s = BC.at(H.date, li.dataset.start), e = BC.at(H.date, li.dataset.end);
+      li.classList.toggle("now", now >= s && now < e);
+      li.classList.toggle("done", now >= e);
+    });
+
     /* ── Locked-page countdowns ────────────────────────── */
     document.querySelectorAll(".locked-countdown[data-unlock]").forEach(el => {
       const ms = new Date(el.dataset.unlock) - now;
@@ -100,7 +124,7 @@
   window.BC.onPage(function () {
     if (timer) clearInterval(timer);
     render();
-    if (document.getElementById("countdown") || document.querySelector(".locked-countdown")) {
+    if (document.getElementById("countdown") || document.getElementById("hack-countdown") || document.querySelector(".locked-countdown")) {
       timer = setInterval(render, 1000);
     }
   });
