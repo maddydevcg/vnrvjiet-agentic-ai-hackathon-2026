@@ -35,7 +35,10 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
 
-df = pd.read_csv("https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv")
+try:
+    df = pd.read_csv("https://raw.githubusercontent.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026/main/data/Telco-Customer-Churn.csv")
+except Exception:
+    df = pd.read_csv("https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv")
 df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
 df = df.dropna(subset=["TotalCharges"]).drop(columns=["customerID"])
 df["Churn"] = (df["Churn"] == "Yes").astype(int)

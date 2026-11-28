@@ -33,11 +33,23 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-url = "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv"
-df = pd.read_csv(url)
+# Bootcamp copy first; IBM's original as a backup
+SOURCES = [
+    "https://raw.githubusercontent.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026/main/data/Telco-Customer-Churn.csv",
+    "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+]
+for url in SOURCES:
+    try:
+        df = pd.read_csv(url)
+        break
+    except Exception as e:
+        print("Source failed, trying the backup:", e)
+
 print(df.shape)
 df.head()
 ```
+
+> **Offline / slow network?** Download `Telco-Customer-Churn.csv` from the repo's [`data/`](https://github.com/maddydevcg/vnrvjiet-agentic-ai-hackathon-2026/tree/main/data) folder, upload it with the 📁 Files panel in Colab, and use `df = pd.read_csv("Telco-Customer-Churn.csv")`.
 
 ✅ **Checkpoint:** `(7043, 21)`
 
