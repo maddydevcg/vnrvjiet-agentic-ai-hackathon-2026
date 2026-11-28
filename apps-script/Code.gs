@@ -9,6 +9,7 @@
  *                           {type:"hello",    roll, name}
  *   GET  ?roll=24071A0501   → that student's saved progress (used to restore on a new device)
  *   GET  (no params)        → {ok:true} health check
+ *   GET  ?diag=1            → which Apps Script project answered, and whether a sheet is linked
  */
 
 var TZ = "Asia/Kolkata";
@@ -52,8 +53,22 @@ function doPost(e) {
 }
 
 function doGet(e) {
-  var roll = cleanRoll_(e && e.parameter && e.parameter.roll);
-  if (!roll) return json_({ ok: true, service: "bootcamp-progress" });
+  try {
+    return doGet_(e);
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function doGet_(e) {
+  var p = (e && e.parameter) || {};
+  if (p.diag) {
+    var linked = false;
+    try { linked = !!ss_(); } catch (err) { linked = false; }
+    return json_({ ok: true, service: "bootcamp-progress", version: 3, scriptId: ScriptApp.getScriptId(), sheetLinked: linked });
+  }
+  var roll = cleanRoll_(p.roll);
+  if (!roll) return json_({ ok: true, service: "bootcamp-progress", version: 3 });
   var out = { ok: true, roll: roll, progress: {}, quizzes: {} };
 
   rows_(SHEETS.progress).forEach(function (r) {
@@ -130,11 +145,11 @@ function rows_(def) {
 /* Works both as a sheet-bound script (Extensions → Apps Script) and as a standalone
    project: standalone scripts use the spreadsheet whose ID setup() stored. */
 function ss_() {
+  var id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (ss) return ss;
-  var id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
-  if (!id) throw new Error("No spreadsheet linked. Run setup() once from the Apps Script editor.");
-  return SpreadsheetApp.openById(id);
+  throw new Error("No spreadsheet linked. Run setup() once from the Apps Script editor of THIS project (scriptId " + ScriptApp.getScriptId() + ").");
 }
 
 function sheet_(def) {
@@ -182,9 +197,11 @@ function json_(obj) {
 
 function setup() {
   var props = PropertiesService.getScriptProperties();
-  if (!SpreadsheetApp.getActiveSpreadsheet() && !props.getProperty("SHEET_ID")) {
-    var created = SpreadsheetApp.create("VNR VJIET Bootcamp Progress");
-    props.setProperty("SHEET_ID", created.getId());
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) {
+    props.setProperty("SHEET_ID", active.getId());          // remember it for web-app requests too
+  } else if (!props.getProperty("SHEET_ID")) {
+    props.setProperty("SHEET_ID", SpreadsheetApp.create("VNR VJIET Bootcamp Progress").getId());
   }
   var ss = ss_();
   ss.setSpreadsheetTimeZone(TZ);
@@ -222,4 +239,5 @@ function setup() {
   sum.autoResizeColumns(2, 3);
   SpreadsheetApp.flush();
   Logger.log("Progress sheet ready: " + ss.getUrl());
+  Logger.log("Script ID: " + ScriptApp.getScriptId() + "  (compare with ?diag=1 on the web-app URL)");
 }
